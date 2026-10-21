@@ -21,7 +21,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · Finanzas CAC`;
+    document.title = `${title} · SICAC`;
   }, [title]);
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
