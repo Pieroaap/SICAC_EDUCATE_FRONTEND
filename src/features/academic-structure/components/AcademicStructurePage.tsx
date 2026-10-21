@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpenCheck, CalendarDays, GitBranch, Layers3, SquarePen } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -47,11 +47,11 @@ import {
 type EntityKey = 'carreras' | 'cursos' | 'plan-cursos' | 'periodos-academicos';
 type Mode = 'list' | 'create' | 'edit';
 
-const entityOptions: Array<{ key: EntityKey; label: string; icon: typeof Layers3 }> = [
-  { key: 'carreras', label: 'Carreras y planes', icon: Layers3 },
-  { key: 'cursos', label: 'Cursos', icon: BookOpenCheck },
-  { key: 'plan-cursos', label: 'Cursos por plan', icon: GitBranch },
-  { key: 'periodos-academicos', label: 'Periodos académicos', icon: CalendarDays },
+const entityOptions: Array<{ key: EntityKey; label: string; description: string; createLabel: string }> = [
+  { key: 'carreras', label: 'Carreras y planes', description: 'Cada carrera y sus planes de estudio (mallas). Un plan agrupa los cursos por ciclo.', createLabel: 'Nueva carrera' },
+  { key: 'cursos', label: 'Cursos', description: 'Catálogo de cursos que pueden formar parte de un plan.', createLabel: 'Nuevo curso' },
+  { key: 'plan-cursos', label: 'Cursos por plan', description: 'Qué cursos tiene cada plan, en qué ciclo y con qué prerrequisitos.', createLabel: 'Agregar curso al plan' },
+  { key: 'periodos-academicos', label: 'Periodos académicos', description: 'Periodos de cada carrera (I, II o III) con sus fechas de inicio y fin.', createLabel: 'Nuevo periodo' },
 ];
 const emptyCourse: CourseValues = { codigo: '', nombre: '', tipo: 'obligatorio', estado: 'activo' };
 const emptyPlanCourse: PlanCourseValues = {
@@ -84,34 +84,19 @@ export function AcademicStructurePage() {
   const validEntity = entityOptions.some((option) => option.key === entity);
 
   if (!validEntity) return <Navigate replace to="/estructura/carreras" />;
+  const current = entityOptions.find((option) => option.key === entity);
 
   return (
     <main className="page-shell academic-page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">Estructura academica</p>
-          <h1>{entityOptions.find((option) => option.key === entity)?.label}</h1>
+          <h1>{current?.label}</h1>
+          <p>{current?.description}</p>
         </div>
         {mode === 'list' && entity !== 'plan-cursos' ? (
-          <Button asChild><Link to={`/estructura/${entity}/nueva`}>Nuevo registro</Link></Button>
+          <Button asChild><Link to={`/estructura/${entity}/nueva`}>{current?.createLabel}</Link></Button>
         ) : null}
       </header>
-
-      <nav className="academic-tabs" aria-label="Entidades de estructura academica">
-        {entityOptions.map((option) => {
-          const Icon = option.icon;
-          return (
-            <Link
-              className={option.key === entity ? 'is-active' : undefined}
-              key={option.key}
-              to={`/estructura/${option.key}`}
-            >
-              <Icon size={16} />
-              {option.label}
-            </Link>
-          );
-        })}
-      </nav>
 
       {entity === 'carreras' ? <CareersPlansEntity id={id} mode={mode} /> : null}
       {entity === 'cursos' ? <CourseEntity id={id} mode={mode} /> : null}
@@ -236,7 +221,7 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
               <div>
                 <h2>{career.nombre}</h2>
                 <span className="career-plan-code">{career.codigo}</span>
-                <p>{career.descripcion ?? 'Sin descripcion'}</p>
+                <p>{career.descripcion ?? 'Sin descripción'}</p>
               </div>
               <div className="career-plan-actions">
                 <EditButton to={`/estructura/carreras/${career.id}`} />
@@ -250,7 +235,7 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
                   type="button"
                   variant="secondary"
                 >
-                  Nueva malla
+                  Nuevo plan
                 </Button>
               </div>
             </header>
@@ -298,7 +283,7 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
         >
           <header>
             <p className="eyebrow">Plan curricular</p>
-            <h2>Nueva malla curricular</h2>
+            <h2>Nuevo plan de estudios</h2>
             <p>Crea una nueva versión sin modificar las mallas anteriores.</p>
           </header>
           <div className="curriculum-dialog__fields">
@@ -423,6 +408,12 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
   const selectedCareerId = selectedPlan?.carreraId ?? selectedCareerFromUrl;
   const planOptions = plans.data?.filter((plan) => !selectedCareerId || plan.carreraId === selectedCareerId) ?? [];
   const current = planCourses.data?.find((row) => row.id === id);
+  // Si no se eligió un plan, se abre el primer plan activo para no empezar con la pantalla vacía.
+  useEffect(() => {
+    if (mode !== 'list' || selectedPlanFromUrl || selectedCareerFromUrl || !plans.data) return;
+    const firstActive = plans.data.find((plan) => plan.estado === 'activo');
+    if (firstActive) setSearchParams({ careerId: firstActive.carreraId, planId: firstActive.id }, { replace: true });
+  }, [mode, plans.data, selectedCareerFromUrl, selectedPlanFromUrl, setSearchParams]);
   const form = useForm<PlanCourseValues>({
     resolver: zodResolver(planCourseSchema),
     defaultValues: emptyPlanCourse,
@@ -567,7 +558,7 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
           >
             <option value="">Seleccionar plan</option>
             {planOptions.map((plan) => (
-              <option key={plan.id} value={plan.id}>{plan.nombre} · version {plan.version}</option>
+              <option key={plan.id} value={plan.id}>{plan.nombre} · versión {plan.version}</option>
             ))}
           </select>
         </FormField>
@@ -581,7 +572,7 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
       {!selectedPlanFromUrl ? (
         <section className="table-state">
           <h2>Selecciona una carrera y un plan.</h2>
-          <p>La malla curricular se organizara por ciclos.</p>
+          <p>La malla curricular se organizará por ciclos.</p>
         </section>
       ) : null}
       {selectedPlanFromUrl && rows.length === 0 && !planCourses.isPending ? (
