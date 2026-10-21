@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { getApiErrorMessage } from '../../../api/client';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
-import { ConfirmDialog } from '../../../components/ui/Dialog';
+import { ConfirmDialog, Dialog } from '../../../components/ui/Dialog';
 import { FormField } from '../../../components/FormField';
 import { useAuth } from '../../auth/AuthProvider';
 import { downloadDocument, removeDocument } from '../../documents/api/documentsApi';
@@ -55,7 +55,7 @@ function LibraryPublisher({ onPublished, onClose }: { onPublished: () => Promise
   const upload = useMutation({ mutationFn: (values: Values) => publishLibraryFile(file!, values.compartir, values.titulo), onSuccess: async () => {
     setFile(null); form.reset(); if (ref.current) ref.current.value = ''; setSuccess(true); await onPublished();
   } });
-  return <section className="detail-panel"><div className="flex items-start justify-between gap-3"><div><h2>Publicar un documento</h2><p>Alumnos y profesores podrán consultarlo y descargarlo.</p></div><Button variant="ghost" onClick={onClose}>Cerrar</Button></div>
+  return <Dialog busy={upload.isPending} description="Alumnos y profesores podrán consultarlo y descargarlo." onClose={onClose} open title="Publicar un documento">
     {success ? <p role="status">Documento institucional publicado.</p> : null}
     <form className="institutional-form" onSubmit={form.handleSubmit((values) => {
       if (!file || file.size === 0 || file.size > 25 * 1024 * 1024) { setFileError('Seleccione un archivo de entre 1 byte y 25 MiB.'); return; }
@@ -71,5 +71,5 @@ function LibraryPublisher({ onPublished, onClose }: { onPublished: () => Promise
       {upload.error ? <div className="error-banner" role="alert">{getApiErrorMessage(upload.error, 'No se pudo publicar el archivo.')}</div> : null}
       <Button type="submit" disabled={!file || upload.isPending}>{upload.isPending ? 'Publicando…' : 'Publicar archivo para alumnos y profesores'}</Button>
     </form>
-  </section>;
+  </Dialog>;
 }

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getApiErrorMessage } from '../../../api/client';
 import { FormField } from '../../../components/FormField';
 import { Button } from '../../../components/ui/Button';
+import { Dialog } from '../../../components/ui/Dialog';
 import { Input } from '../../../components/ui/Input';
 import { getPrivacyAcceptances, getPrivacyPolicies, getPrivacyStatus, publishPrivacy, type PrivacyPolicy } from '../api/institutionalApi';
 import '../institutional.css';
@@ -44,12 +45,12 @@ export function PrivacyAdminPage() {
 function PolicyEditor({ policy, onCancel, onSaved }: { policy: PrivacyPolicy | null; onCancel: () => void; onSaved: () => Promise<void> }) {
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { version: '', titulo: policy?.titulo ?? '', contenido: policy?.contenido ?? '', provisional: policy?.provisional ?? true } });
   const mutation = useMutation({ mutationFn: publishPrivacy, onSuccess: onSaved });
-  return <section className="detail-panel"><h2>Publicar una nueva versión</h2><form className="institutional-form" onSubmit={form.handleSubmit((values) => mutation.mutate(values))}>
+  return <Dialog busy={mutation.isPending} description="Las aceptaciones anteriores conservan su texto original." onClose={onCancel} open size="lg" title="Publicar una nueva versión"><form className="institutional-form" onSubmit={form.handleSubmit((values) => mutation.mutate(values))}>
     <FormField label="Nueva versión" htmlFor="policy-version" error={form.formState.errors.version?.message}><Input id="policy-version" placeholder="Ej. 2026-09-v2" {...form.register('version')} /></FormField>
     <FormField label="Título" htmlFor="policy-title" error={form.formState.errors.titulo?.message}><Input id="policy-title" {...form.register('titulo')} /></FormField>
     <FormField label="Texto de privacidad" htmlFor="policy-content" error={form.formState.errors.contenido?.message}><textarea id="policy-content" className="form-textarea" {...form.register('contenido')} /></FormField>
     <label className="institutional-file"><input type="checkbox" {...form.register('provisional')} /> Texto provisional pendiente de revisión institucional</label>
     {mutation.error ? <div className="error-banner" role="alert">{getApiErrorMessage(mutation.error, 'No se pudo publicar la política.')}</div> : null}
     <div className="button-row"><Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Publicando…' : 'Publicar nueva versión'}</Button><Button type="button" variant="secondary" disabled={mutation.isPending} onClick={onCancel}>Cancelar</Button></div>
-  </form></section>;
+  </form></Dialog>;
 }

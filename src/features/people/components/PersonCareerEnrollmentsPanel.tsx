@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { getApiErrorMessage } from '../../../api/client';
 import type { RoleCode } from '../../../api/types';
 import { FormField } from '../../../components/FormField';
 import { Button } from '../../../components/ui/Button';
+import { Dialog } from '../../../components/ui/Dialog';
 import {
   careerRegistrationSchema,
   type CareerRegistrationValues,
@@ -117,18 +118,13 @@ export function PersonCareerEnrollmentsPanel({
         </ul>
       ) : null}
       {!canWrite ? <small>Tu rol permite consultar, pero no modificar inscripciones.</small> : null}
-      {showForm ? (
-        <aside aria-label="Nueva inscripción a carrera" className="operation-detail">
-          <header>
-            <div>
-              <p className="eyebrow">Trayectoria académica</p>
-              <h2>Nueva inscripción</h2>
-              <p>Registra el vínculo permanente con la carrera; se aplicará automáticamente su plan vigente.</p>
-            </div>
-            <Button aria-label="Cerrar nueva inscripción" onClick={() => setShowForm(false)} type="button" variant="ghost">
-              <X size={18} />
-            </Button>
-          </header>
+      <Dialog
+        busy={create.isPending}
+        description="Registra el vínculo permanente con la carrera; se aplicará automáticamente su plan vigente."
+        onClose={() => setShowForm(false)}
+        open={showForm}
+        title="Nueva inscripción a carrera"
+      >
           <form className="operation-form academic-history-form" onSubmit={form.handleSubmit((values) => create.mutate(values))}>
           <FormField error={form.formState.errors.carreraId?.message} htmlFor="registration-career" label="Carrera">
             <select className="form-select" id="registration-career" {...form.register('carreraId')}>
@@ -155,8 +151,7 @@ export function PersonCareerEnrollmentsPanel({
               <Button disabled={create.isPending} type="submit">{create.isPending ? 'Guardando…' : 'Crear inscripción'}</Button>
             </div>
           </form>
-        </aside>
-      ) : null}
+      </Dialog>
     </div>
   );
 }

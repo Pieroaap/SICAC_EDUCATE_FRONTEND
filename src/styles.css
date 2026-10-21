@@ -2210,3 +2210,34 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
 .detail-list li > button { height: 32px; padding: 0 .6rem; font-size: 13px; }
 .workshop-tabs button.is-active .workshop-tabs__icon { background: var(--color-brand); color: #fff; }
 .workshop-tabs button:hover strong { color: var(--color-brand); }
+
+/* Formularios dentro de modales: sin marco propio y con los botones fijos abajo. */
+.dialog-body .operation-form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border: 0; border-radius: 0; background: none; }
+.dialog-body .scheduled-course-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dialog-body .operation-form__actions {
+  position: sticky;
+  bottom: -20px;
+  z-index: 2;
+  margin: .5rem -24px -20px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.dialog-body .roster-section { margin-top: 1rem; background: var(--canvas); }
+.dialog-body .roster-section > button { justify-self: start; }
+.dialog-body .operation-detail__grid { margin: 0 0 1rem; }
+.dialog-body .student-search__results { position: static; margin-top: .35rem; }
+@media (max-width: 720px) {
+  .dialog-body .operation-form, .dialog-body .scheduled-course-form, .dialog-body .operation-detail__grid { grid-template-columns: 1fr; }
+}
+.dialog-body .workshop-program-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dialog-body .workshop-program-form .schedule-fieldset { grid-column: 1 / -1; }
+.dialog-body .workshop-detail { display: grid; gap: 1rem; position: static; width: auto; padding: 0; border: 0; box-shadow: none; background: none; }
+.dialog-body .workshop-detail section { display: grid; gap: .6rem; }
+.dialog-body .workshop-detail h3 { margin: 0; font-size: 15px; }
+.dialog-body .workshop-detail__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Dentro de modales los botones no ocupan todo el ancho, salvo en móvil. */
+.dialog-body :is(fieldset, section, form, .institutional-form) > button { justify-self: start; width: auto; }
+.dialog-body .institutional-form > button[type="submit"] { justify-self: end; }
+.dialog-body form.workshop-program-form { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+.dialog-body .operation-detail__grid > section { background: var(--surface); }

@@ -63,7 +63,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          {flush ? children : <div className="overflow-y-auto px-6 py-5">{children}</div>}
+          {flush ? children : <div className="dialog-body overflow-y-auto px-6 py-5">{children}</div>}
           {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-line bg-canvas px-6 py-3">{footer}</div>}
         </div>
       )}

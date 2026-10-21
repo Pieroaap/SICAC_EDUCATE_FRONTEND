@@ -14,6 +14,7 @@ import type {
 import { FormField } from '../../../components/FormField';
 import { StatusBadge } from '../../../components/StatusBadge';
 import { Button } from '../../../components/ui/Button';
+import { Dialog } from '../../../components/ui/Dialog';
 import { Input } from '../../../components/ui/Input';
 import {
   academicPeriodSchema,
@@ -93,7 +94,7 @@ export function AcademicStructurePage() {
           <h1>{current?.label}</h1>
           <p>{current?.description}</p>
         </div>
-        {mode === 'list' && entity !== 'plan-cursos' ? (
+        {entity !== 'plan-cursos' ? (
           <Button asChild><Link to={`/estructura/${entity}/nueva`}>{current?.createLabel}</Link></Button>
         ) : null}
       </header>
@@ -169,15 +170,14 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
     },
   });
 
-  if (mode === 'create') {
-    return (
+  const formView = mode === 'create' ? (
       <EntityForm
         error={saveCareer.error}
         isPending={saveCareer.isPending}
         mode={mode}
         onCancel={() => navigate('/estructura/carreras')}
         onSubmit={createForm.handleSubmit((values) => saveCareer.mutate(values))}
-        title="carrera y plan inicial"
+        title={{ create: 'Nueva carrera', edit: 'Editar carrera' }}
       >
         <FormField error={createForm.formState.errors.codigo?.message} htmlFor="codigo" label="Código de carrera">
           <Input id="codigo" {...createForm.register('codigo')} />
@@ -192,11 +192,7 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
           <Input id="planVersion" {...createForm.register('planVersion')} />
         </FormField>
       </EntityForm>
-    );
-  }
-
-  if (mode === 'edit') {
-    return (
+  ) : mode === 'edit' ? (
       <CatalogForm
         error={saveCareer.error}
         form={editForm}
@@ -204,12 +200,13 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
         mode={mode}
         onCancel={() => navigate('/estructura/carreras')}
         onSubmit={(values) => saveCareer.mutate(values)}
-        title="carrera"
+        title={{ create: 'Nueva carrera', edit: 'Editar carrera' }}
       />
-    );
-  }
+  ) : null;
 
   return (
+    <>
+      {formView}
     <div className="career-plan-list">
       {careers.isPending || plans.isPending ? <section className="table-state">Cargando información…</section> : null}
       {careers.isError || plans.isError ? <section className="table-state is-error">No pudimos cargar carreras y planes.</section> : null}
@@ -324,6 +321,7 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
         </form>
       </dialog>
     </div>
+    </>
   );
 }
 
@@ -351,9 +349,8 @@ function CourseEntity({ id, mode }: { id?: string; mode: Mode }) {
     },
   });
 
-  if (mode !== 'list') {
-    return (
-      <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/cursos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title="curso">
+  const formView = mode !== 'list' ? (
+      <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/cursos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title={{ create: 'Nuevo curso', edit: 'Editar curso' }}>
         <FormField error={form.formState.errors.codigo?.message} htmlFor="codigo" label="Código">
           <Input id="codigo" {...form.register('codigo')} />
         </FormField>
@@ -368,10 +365,11 @@ function CourseEntity({ id, mode }: { id?: string; mode: Mode }) {
         </FormField>
         {mode === 'edit' ? <StateSelect register={form.register('estado')} /> : null}
       </EntityForm>
-    );
-  }
+  ) : null;
 
   return (
+    <>
+      {formView}
     <AcademicTable columns={['Código', 'Nombre', 'Tipo', 'Estado', 'Acciones']} empty="Aún no hay cursos." isError={courses.isError} isPending={courses.isPending} onRetry={() => void courses.refetch()}>
       {courses.data?.map((row) => (
         <tr key={row.id}>
@@ -383,6 +381,7 @@ function CourseEntity({ id, mode }: { id?: string; mode: Mode }) {
         </tr>
       ))}
     </AcademicTable>
+    </>
   );
 }
 
@@ -451,9 +450,8 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
     },
   });
 
-  if (mode !== 'list') {
-    return (
-      <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/plan-cursos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title="curso por plan">
+  const formView = mode !== 'list' ? (
+      <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/plan-cursos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title={{ create: 'Agregar curso al plan', edit: 'Editar curso del plan' }}>
         <FormField error={form.formState.errors.planCurricularId?.message} htmlFor="planCurricularId" label="Plan curricular">
           <select
             className="form-select"
@@ -523,14 +521,15 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
         ))}
         {mode === 'edit' ? <StateSelect register={form.register('estado')} /> : null}
       </EntityForm>
-    );
-  }
+  ) : null;
 
   const rows = (planCourses.data ?? [])
     .filter((row) => row.planCurricularId === selectedPlanFromUrl)
     .sort((a, b) => a.ciclo - b.ciclo || a.orden - b.orden);
   const cycles = [...new Set(rows.map((row) => row.ciclo))];
   return (
+    <>
+      {formView}
     <div className="curriculum-view">
       <section className="curriculum-toolbar">
         <FormField htmlFor="career-filter" label="Carrera">
@@ -616,6 +615,7 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
         </div>
       ) : null}
     </div>
+    </>
   );
 }
 
@@ -662,9 +662,8 @@ function AcademicPeriodsEntity({ id, mode }: { id?: string; mode: Mode }) {
     },
   });
 
-  if (mode !== 'list') {
-    return (
-      <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/periodos-academicos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title="periodo academico">
+  const formView = mode !== 'list' ? (
+      <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/periodos-academicos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title={{ create: 'Nuevo periodo académico', edit: 'Editar periodo académico' }}>
         <FormField error={form.formState.errors.carreraId?.message} htmlFor="carreraId" label="Carrera">
           <select className="form-select" id="carreraId" {...form.register('carreraId')}>
             <option value="">Seleccionar carrera</option>
@@ -702,10 +701,11 @@ function AcademicPeriodsEntity({ id, mode }: { id?: string; mode: Mode }) {
           </FormField>
         ) : null}
       </EntityForm>
-    );
-  }
+  ) : null;
 
   return (
+    <>
+      {formView}
     <div className="periods-view">
       <section className="curriculum-toolbar">
         <FormField htmlFor="period-career-filter" label="Carrera">
@@ -754,6 +754,7 @@ function AcademicPeriodsEntity({ id, mode }: { id?: string; mode: Mode }) {
         ))}
       </AcademicTable>
     </div>
+    </>
   );
 }
 
@@ -772,7 +773,7 @@ function CatalogForm({
   mode: Mode;
   onCancel: () => void;
   onSubmit: (values: CatalogValues) => void;
-  title: string;
+  title: { create: string; edit: string };
 }) {
   return (
     <EntityForm error={error} isPending={isPending} mode={mode} onCancel={onCancel} onSubmit={form.handleSubmit(onSubmit)} title={title}>
@@ -805,25 +806,19 @@ function EntityForm({
   mode: Mode;
   onCancel: () => void;
   onSubmit: () => void;
-  title: string;
+  title: { create: string; edit: string };
 }) {
   return (
-    <form className="entity-form form-page" onSubmit={onSubmit}>
-      <section>
-        <header>
-          <span>01</span>
-          <div>
-            <h2>{mode === 'edit' ? `Editar ${title}` : `Crear ${title}`}</h2>
-          </div>
-        </header>
-        <div className="form-grid">{children}</div>
-      </section>
-      {error ? <div className="error-banner">{getApiErrorMessage(error, 'No se pudo guardar el registro.')}</div> : null}
-      <div className="form-actions">
-        <Button disabled={isPending} onClick={onCancel} type="button" variant="secondary">Cancelar</Button>
-        <Button disabled={isPending} type="submit">{isPending ? 'Guardando...' : 'Guardar'}</Button>
-      </div>
-    </form>
+    <Dialog busy={isPending} onClose={onCancel} open title={mode === 'edit' ? title.edit : title.create}>
+      <form className="operation-form" onSubmit={onSubmit}>
+        {children}
+        <div className="operation-form__actions">
+          {error ? <div className="error-banner">{getApiErrorMessage(error, 'No se pudo guardar el registro.')}</div> : null}
+          <Button disabled={isPending} onClick={onCancel} type="button" variant="secondary">Cancelar</Button>
+          <Button disabled={isPending} type="submit">{isPending ? 'Guardando…' : 'Guardar'}</Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
