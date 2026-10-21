@@ -116,6 +116,7 @@ describe('privacidad y comunidad', () => {
   });
   it('permite publicar un documento de 11 MiB y muestra su tamaño', async () => {
     auth.roles = ['GESTOR_ACADEMICO']; const user = setup(<LibraryPage />);
+    await user.click(await screen.findByRole('button', { name: 'Publicar documento' }));
     const file = new File([new Uint8Array(11 * 1024 * 1024)], 'reglamento.pdf', { type: 'application/pdf' });
     await user.upload(screen.getByLabelText('Archivo para compartir'), file);
     await user.type(screen.getByLabelText('Nombre del documento'), 'Calendario académico');
@@ -151,6 +152,7 @@ describe('privacidad y comunidad', () => {
   });
   it('un gestor debe confirmar el archivo antes de publicarlo', async () => {
     auth.roles = ['GESTOR_ACADEMICO']; const user = setup(<LibraryPage />);
+    await user.click(await screen.findByRole('button', { name: 'Publicar documento' }));
     const file = new File(['%PDF-1.7'], 'horario.pdf', { type: 'application/pdf' });
     await user.upload(screen.getByLabelText('Archivo para compartir'), file);
     await user.type(screen.getByLabelText('Nombre del documento'), 'Calendario académico');

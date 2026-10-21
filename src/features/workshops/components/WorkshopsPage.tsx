@@ -10,6 +10,7 @@ import { Button } from '../../../components/ui/Button';
 import { ConfirmDialog, ReasonDialog } from '../../../components/ui/Dialog';
 import { Input } from '../../../components/ui/Input';
 import { useDebouncedValue } from '../../../lib/useDebouncedValue';
+import { formatDateRange, modalityLabel } from '../../../lib/labels';
 import { getPeople } from '../../people/api/peopleApi';
 import {
   changeScheduledWorkshopState, changeWorkshopParticipantState, createScheduledWorkshop,
@@ -118,7 +119,7 @@ function ScheduledWorkshops() {
   return (
     <section className="operation-section">
       <div className="operation-section__heading"><div><h2>Talleres programados</h2></div><Button onClick={() => setShow((value) => !value)}><CalendarDays size={16} />Programar taller</Button></div>
-      <label className="select-filter"><span>Estado</span><select className="form-select" onChange={(event) => setState(event.target.value as ScheduledWorkshopState | '')} value={state}><option value="">Todos</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label className="select-filter max-w-[220px]"><span>Estado</span><select className="form-select" onChange={(event) => setState(event.target.value as ScheduledWorkshopState | '')} value={state}><option value="">Todos</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       {show ? <form className="workshop-program-form" onSubmit={form.handleSubmit((value) => create.mutate(value))}>
         <FormField error={form.formState.errors.tallerId?.message} htmlFor="scheduled-workshop" label="Taller"><select className="form-select" id="scheduled-workshop" {...form.register('tallerId')}><option value="">Seleccionar</option>{catalog.data?.data.map((item) => <option key={item.id} value={item.id}>{item.codigo} · {item.nombre}</option>)}</select></FormField>
         <FormField error={form.formState.errors.responsablePersonaId?.message} htmlFor="scheduled-responsible" label="Responsable registrado">
@@ -150,7 +151,7 @@ function ScheduledWorkshops() {
         <div className="operation-form__actions">{create.error ? <div className="error-banner">{getApiErrorMessage(create.error, 'No se pudo programar el taller.')}</div> : null}<Button onClick={() => setShow(false)} variant="secondary">Cancelar</Button><Button disabled={create.isPending} type="submit">Guardar borrador</Button></div>
       </form> : null}
       <TableState loading={query.isPending} error={query.isError} empty={!query.data?.data.length}>
-        {query.data?.data.map((row) => <article className="scheduled-workshop-card" key={row.id}><div><span className={`workshop-state is-${row.estado}`}>{labels[row.estado]}</span><h3>{row.tallerNombre}</h3><p>{row.fechaInicio} → {row.fechaFin} · {row.modalidad}</p></div><div className="capacity-mark"><strong>{row.vacantes}</strong><span>vacantes de {row.cupoMaximo}</span></div><Button onClick={() => setSelected(row)} variant="secondary"><Users size={16} />Gestionar</Button></article>)}
+        {query.data?.data.map((row) => <article className="scheduled-workshop-card" key={row.id}><div><span className={`workshop-state is-${row.estado}`}>{labels[row.estado]}</span><h3>{row.tallerNombre}</h3><p>{formatDateRange(row.fechaInicio, row.fechaFin)} · {modalityLabel[row.modalidad] ?? row.modalidad}</p></div><div className="capacity-mark"><strong>{row.vacantes}</strong><span>vacantes de {row.cupoMaximo}</span></div><Button onClick={() => setSelected(row)} variant="secondary"><Users size={16} />Gestionar</Button></article>)}
       </TableState>
       {selected ? <WorkshopDetail value={selected} onClose={() => setSelected(null)} /> : null}
     </section>
