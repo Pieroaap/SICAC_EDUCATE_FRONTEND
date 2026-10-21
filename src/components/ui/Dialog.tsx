@@ -10,13 +10,15 @@ interface DialogProps {
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   /** Evita cerrar con Escape o clic afuera mientras se guarda. */
   busy?: boolean;
+  /** El contenido maneja su propio desplazamiento y pie (formularios largos). */
+  flush?: boolean;
 }
 
 /** Diálogo modal nativo (<dialog>): foco atrapado y Escape sin librerías. */
-export function Dialog({ open, onClose, title, description, children, footer, size = 'md', busy }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, size = 'md', busy, flush }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -39,30 +41,30 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       }}
       className={cn(
         'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-line bg-surface p-0 text-ink shadow-pop',
-        size === 'sm' ? 'max-w-md' : size === 'lg' ? 'max-w-3xl' : 'max-w-xl',
+        size === 'sm' ? 'max-w-md' : size === 'lg' ? 'max-w-3xl' : size === 'xl' ? 'max-w-5xl' : 'max-w-xl',
       )}
     >
       {open && (
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 py-4">
             <div>
-              <h2 id="dialog-title" className="text-[17px] font-bold">
+              <h2 id="dialog-title" className="text-[18px] font-bold tracking-[-0.01em]">
                 {title}
               </h2>
-              {description && <p className="mt-0.5 text-[14px] text-muted">{description}</p>}
+              {description && <p className="mt-1 text-[14px] text-ink-muted">{description}</p>}
             </div>
             <button
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="-mr-2 rounded-md p-1.5 text-muted hover:bg-subtle hover:text-ink disabled:opacity-40"
+              className="-mr-2 rounded-md p-1.5 text-ink-muted hover:bg-brand-wash hover:text-brand disabled:opacity-40"
               aria-label="Cerrar"
             >
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <div className="overflow-y-auto px-6 py-5">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-canvas px-6 py-3">{footer}</div>}
+          {flush ? children : <div className="overflow-y-auto px-6 py-5">{children}</div>}
+          {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-line bg-canvas px-6 py-3">{footer}</div>}
         </div>
       )}
     </dialog>
@@ -99,7 +101,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
         </>
       }
     >
-      <div className="text-[14px] text-ink-2">{children}</div>
+      <div className="text-[14px] leading-relaxed text-ink-secondary">{children}</div>
     </Dialog>
   );
 }

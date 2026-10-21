@@ -7,7 +7,7 @@ afterEach(cleanup);
 it('guarda una evaluación al 20% y muestra una sola fecha', async () => {
   const onSave = vi.fn(); const user = userEvent.setup();
   render(<EvaluationComponentsForm components={[]} disabled={false} pending={false} onCancel={() => {}} onSave={onSave} />);
-  expect(screen.getByLabelText('Fecha de la evaluación')).toBeInTheDocument();
+  expect(screen.getByLabelText('Fecha de evaluación 1')).toBeInTheDocument();
   expect(screen.queryByLabelText(/Fecha límite/)).not.toBeInTheDocument();
   await user.type(screen.getByLabelText('Nombre de evaluación 1'), 'Tarea 1');
   await user.clear(screen.getByLabelText('Peso de evaluación 1'));

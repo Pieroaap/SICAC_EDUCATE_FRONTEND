@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ClipboardList, Megaphone, Pencil, Plus, X } from 'lucide-react';
+import { Check, ClipboardList, Megaphone, Pencil, Plus, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -217,10 +217,9 @@ export function ScheduledCoursesView() {
   return (
     <section className="operation-section">
       <div className="operation-section__heading">
-        <div />
+        <label className="select-filter operation-period-filter"><span>Periodo</span><select className="form-select" onChange={(event) => setPeriodFilter(event.target.value)} value={periodFilter}><option value="">Todos</option>{periods.data?.map((period) => <option key={period.id} value={period.id}>{period.nombre}</option>)}</select></label>
         <Button aria-controls="scheduled-course-form" aria-expanded={formMode === 'create'} disabled={writePending} onClick={startCreate} type="button"><Plus size={16} />Programar curso</Button>
       </div>
-      <label className="select-filter operation-period-filter"><span>Periodo</span><select className="form-select" onChange={(event) => setPeriodFilter(event.target.value)} value={periodFilter}><option value="">Todos</option>{periods.data?.map((period) => <option key={period.id} value={period.id}>{period.nombre}</option>)}</select></label>
       {formMode ? (
         <ScheduledCourseForm
           careers={careers.data ?? []}
@@ -258,7 +257,7 @@ export function ScheduledCoursesView() {
         error={scheduled.isError}
         loading={scheduled.isPending}
       >
-        {scheduled.data?.map((row) => <tr key={row.id}><td><strong>{row.cursoNombre}</strong><span>Ciclo {row.ciclo}</span></td><td className="whitespace-nowrap">{row.periodoNombre}<small>{row.planNombre}</small></td><td className="whitespace-nowrap">{row.horarios.map((item) => `${dayShort[item.dia] ?? item.dia} ${item.horaInicio.slice(0, 5)}–${item.horaFin.slice(0, 5)}`).join(', ') || 'Sin horario'}<small>{row.cupoMaximo ? `${row.cupoMaximo} vacantes` : 'Sin límite de vacantes'}</small></td><td>{row.profesorNombres} {row.profesorApellidoPaterno}</td><td><StatusBadge active={row.estado === 'activo'} /></td><td><div className="button-row flex-nowrap!"><Button aria-controls="scheduled-course-form" aria-expanded={formMode === 'edit' && editingCourse?.id === row.id} disabled={writePending} onClick={() => startEdit(row)} type="button" variant="secondary"><Pencil size={15} /> Editar</Button><Button asChild variant="ghost"><Link to={`/muro/${row.id}`}><Megaphone size={15} /> Muro</Link></Button><Button onClick={() => setSelectedCourseId(row.id)} type="button" variant="ghost">Alumnos</Button></div></td></tr>)}
+        {scheduled.data?.map((row) => <tr key={row.id}><td><strong>{row.cursoNombre}</strong><span>Ciclo {row.ciclo}</span></td><td className="whitespace-nowrap">{row.periodoNombre}<small>{row.planNombre}</small></td><td className="whitespace-nowrap">{row.horarios.map((item) => `${dayShort[item.dia] ?? item.dia} ${item.horaInicio.slice(0, 5)}–${item.horaFin.slice(0, 5)}`).join(', ') || 'Sin horario'}<small>{row.cupoMaximo ? `${row.cupoMaximo} vacantes` : 'Sin límite de vacantes'}</small></td><td>{row.profesorNombres} {row.profesorApellidoPaterno}</td><td><StatusBadge active={row.estado === 'activo'} /></td><td><div className="button-row flex-nowrap!"><Button aria-controls="scheduled-course-form" aria-expanded={formMode === 'edit' && editingCourse?.id === row.id} disabled={writePending} onClick={() => startEdit(row)} size="sm" type="button" variant="secondary"><Pencil size={15} /> Editar</Button><Button asChild size="sm" variant="ghost"><Link to={`/muro/${row.id}`}><Megaphone size={15} /> Muro</Link></Button><Button onClick={() => setSelectedCourseId(row.id)} size="sm" type="button" variant="ghost"><Users size={15} /> Alumnos</Button></div></td></tr>)}
       </DataTable>
       {selectedCourseId ? <CourseRoster courseId={selectedCourseId} onClose={() => setSelectedCourseId(null)} /> : null}
     </section>

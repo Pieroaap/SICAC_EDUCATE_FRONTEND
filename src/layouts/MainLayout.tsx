@@ -20,7 +20,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="px-5 pt-6 pb-5">
         <img alt="Club Arte y Cultura" className="h-9 w-auto dark:hidden" src={logoColor} />
         <img alt="Club Arte y Cultura" className="hidden h-9 w-auto dark:block" src={logoWhite} />
-        <p className="mt-3 text-[12px] font-semibold tracking-[0.08em] text-ink-muted uppercase">Académico</p>
+        <p className="mt-3 text-[12px] font-bold tracking-[0.08em] text-brand uppercase">Académico</p>
       </div>
       <nav aria-label="Navegación principal" className="flex-1 overflow-y-auto px-3 pb-4">
         {groups.map((group, index) => (
@@ -34,7 +34,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   <NavLink
                     className={({ isActive }) => cn(
                       'relative flex h-9 items-center gap-3 rounded-md px-3 text-[14px] transition-colors',
-                      isActive ? 'bg-subtle font-semibold text-ink' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
+                      isActive ? 'bg-brand-wash font-semibold text-brand' : 'text-ink-secondary hover:bg-brand-wash hover:text-brand',
                     )}
                     end={item.to === '/' || item.to === '/portal' || item.to === '/asistencia'}
                     onClick={onNavigate}

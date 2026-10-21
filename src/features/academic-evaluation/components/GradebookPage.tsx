@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getApiErrorMessage } from '../../../api/client';
 import { Button } from '../../../components/ui/Button';
-import { ConfirmDialog } from '../../../components/ui/Dialog';
+import { ConfirmDialog, Dialog } from '../../../components/ui/Dialog';
 import {
   getAcademicAct,
   getGradebook,
@@ -19,8 +19,7 @@ import { GradesForm } from './GradesForm';
 export function GradebookPage() {
   const { courseId = '' } = useParams();
   const queryClient = useQueryClient();
-  const componentsDialogRef = useRef<HTMLDialogElement>(null);
-  const [componentsDialogVersion, setComponentsDialogVersion] = useState(0);
+  const [componentsOpen, setComponentsOpen] = useState(false);
   const [confirmPublish, setConfirmPublish] = useState(false);
   const gradebook = useQuery({
     queryKey: ['evaluation', 'gradebook', courseId],
@@ -39,7 +38,7 @@ export function GradebookPage() {
     }))),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['evaluation', 'gradebook', courseId] });
-      componentsDialogRef.current?.close();
+      setComponentsOpen(false);
     },
   });
   const grades = useMutation({
@@ -84,7 +83,7 @@ export function GradebookPage() {
         <div className="evaluation-heading__actions">
           <Link className="secondary-link" to={`/muro/${courseId}`}>Muro del curso</Link>
           <Button
-            onClick={() => componentsDialogRef.current?.showModal()}
+            onClick={() => { components.reset(); setComponentsOpen(true); }}
             type="button"
             variant="secondary"
           >
@@ -98,20 +97,16 @@ export function GradebookPage() {
       </header>
 
       {error ? <div className="error-banner" role="alert">{getApiErrorMessage(error, 'No pudimos completar la operación.')}</div> : null}
-      <dialog
-        className="evaluation-components-dialog"
-        onCancel={(event) => {
-          event.preventDefault();
-          componentsDialogRef.current?.close();
-        }}
-        onClose={() => setComponentsDialogVersion((version) => version + 1)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            componentsDialogRef.current?.close();
-          }
-        }}
-        ref={componentsDialogRef}
+      <Dialog
+        busy={components.isPending}
+        description={published
+          ? 'El acta está publicada: las evaluaciones ya no se pueden cambiar.'
+          : 'Puedes guardarlas por etapas; el peso total debe sumar 100 % recién al cerrar el acta.'}
+        flush
+        onClose={() => setComponentsOpen(false)}
+        open={componentsOpen}
+        size="xl"
+        title="Componentes de evaluación"
       >
         <EvaluationComponentsForm
           components={data.components}
@@ -119,12 +114,11 @@ export function GradebookPage() {
           error={components.error
             ? getApiErrorMessage(components.error, 'No pudimos guardar los componentes.')
             : undefined}
-          key={componentsDialogVersion}
-          onCancel={() => componentsDialogRef.current?.close()}
+          onCancel={() => setComponentsOpen(false)}
           onSave={(values) => components.mutate(values)}
           pending={components.isPending}
         />
-      </dialog>
+      </Dialog>
       <GradesForm
         disabled={published}
         gradebook={data}

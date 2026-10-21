@@ -9,10 +9,10 @@ dialog[open] {
 
 @theme {
   --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
-  /* Rojo institucional: solo identidad (logo, ítem activo). Las acciones usan tinta. */
+  /* Rojo institucional: acción principal, navegación y acentos. */
   --color-brand: #c8102e;
   --color-brand-hover: #a50d26;
-  --color-brand-wash: #fbecee;
+  --color-brand-wash: var(--brand-wash);
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-subtle: var(--subtle);
@@ -108,7 +108,8 @@ dialog[open] {
 .wall-file-picker__status { color: var(--ink-muted); font-size: .75rem; overflow-wrap: anywhere; }
 .button-row { display: flex; flex-wrap: wrap; gap: .5rem; }
 .text-link { width: fit-content; padding: 0; border: 0; background: none; color: var(--color-primary, var(--color-brand)); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
-.secondary-link { display: inline-flex; min-height: 40px; align-items: center; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; font-weight: 700; }
+.secondary-link { display: inline-flex; height: 40px; align-items: center; gap: .5rem; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); background: var(--surface); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; transition: color 150ms, border-color 150ms; }
+.secondary-link:hover { border-color: var(--color-brand); color: var(--color-brand); }
 .promotion-calculate { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: .75rem; max-width: 720px; }
 .form-textarea { min-height: 120px; resize: vertical; padding: .75rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
 @media (max-width: 700px) {
@@ -234,6 +235,7 @@ dialog[open] {
   --control-line: #cfcfcb;
   --action: #1a1a1a;
   --action-hover: #333336;
+  --brand-wash: #fbecee;
   font-family: "Manrope Variable", "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--canvas);
@@ -256,15 +258,19 @@ dialog[open] {
   --control-line: #3a3a3e;
   --action: #f2f2f2;
   --action-hover: #d9d9dc;
+  --brand-wash: #3a1219;
 }
 
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--canvas); }
-body { min-width: 320px; min-height: 100vh; margin: 0; }
-button, input { font: inherit; }
-select, textarea { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: default; }
+body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+/* En capa base para que las utilidades de Tailwind (tamaño y grosor del texto) les ganen. */
+@layer base {
+  button, input, select, textarea { font: inherit; }
+  h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.01em; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+}
 
 .eyebrow {
   margin: 0;
@@ -291,7 +297,9 @@ button:disabled { cursor: default; }
   justify-content: space-between;
   padding: clamp(2rem, 4.5vw, 4.75rem);
   color: white;
-  background: #050505;
+  background:
+    radial-gradient(circle at 72% 44%, rgba(196, 30, 58, 0.08), transparent 26%),
+    linear-gradient(145deg, #050505 0%, #090909 65%, #111113 100%);
 }
 
 .auth-stage::after {
@@ -674,6 +682,7 @@ button:disabled { cursor: default; }
 }
 /* Como en Finanzas: el título basta, sin etiqueta encima. */
 .page-heading .eyebrow, .dashboard-heading .eyebrow { display: none; }
+.auth-card .eyebrow { color: var(--color-brand); }
 .page-heading > div > p:last-child, .dashboard-heading > div > p:last-child { font-size: 14px; color: var(--ink-muted); }
 .page-heading > div > p:last-child { margin: 0; color: var(--ink-secondary); }
 .list-toolbar {
@@ -700,10 +709,11 @@ button:disabled { cursor: default; }
   text-transform: uppercase;
 }
 .search-box button { min-height: 40px; }
-.select-filter { flex: 0 0 155px; display: grid; gap: 0.25rem; }
+.select-filter { flex: 0 0 155px; display: grid; gap: 0.3rem; }
 .select-filter span { color: var(--ink-muted); font-size: 0.66rem; font-weight: 800; text-transform: uppercase; }
 .select-filter select {
-  min-height: 42px;
+  min-height: 40px;
+  font-size: 14px;
   padding: 0 2.3rem 0 0.75rem;
   border: 1px solid var(--control-line);
   border-radius: 8px;
@@ -996,7 +1006,8 @@ button:disabled { cursor: default; }
   line-height: 1.45;
 }
 .form-select {
-  min-height: 48px;
+  min-height: 40px;
+  font-size: 14px;
   width: 100%;
   padding: 0 2.4rem 0 0.85rem;
   border: 1px solid var(--control-line);
@@ -2096,6 +2107,7 @@ button:disabled { cursor: default; }
 .wall-content a, .text-link, .empty-panel button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .wall-content a:hover { color: var(--ink-secondary); }
 .form-select:focus { border-color: var(--ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 12%, transparent); }
+.back-link:hover { color: var(--color-brand); }
 .wall-file-picker:focus-within .wall-file-picker__control { border-color: var(--ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 12%, transparent); }
 .field-error { color: var(--color-danger); }
 .active-period svg { color: var(--ink-muted); }
@@ -2116,3 +2128,85 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
 .attendance-summary dd { margin: 0; font-size: 14px !important; font-weight: 700; }
 .attendance-summary dt { white-space: nowrap; }
 .institutional-post h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+
+/* Acciones dentro de tablas: compactas, en una sola línea y sin salirse del borde. */
+.data-table .button-row { flex-wrap: nowrap; gap: .25rem; }
+.data-table td:last-child { white-space: nowrap; }
+.operation-section__heading { align-items: end; flex-wrap: wrap; }
+
+/* Modales antiguos con el mismo marco que el Dialog común: cabecera separada,
+   título con peso, acento rojo y botones fijos abajo aunque la lista sea larga. */
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog, .wall-composer-dialog, .news-dialog) {
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog, .wall-composer-dialog, .news-dialog)::backdrop { background: rgb(0 0 0 / 45%); }
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog) > form, .wall-composer { display: grid; gap: 1rem; padding: 0 24px; }
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog) > form > header, .wall-composer > header {
+  margin: 0 -24px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog, .wall-composer-dialog, .news-dialog) .eyebrow { color: var(--color-brand); font-size: 11px; letter-spacing: .1em; }
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog, .wall-composer-dialog, .news-dialog) h2 { margin: 4px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog, .wall-composer-dialog) header p:not(.eyebrow) { margin: 4px 0 0; color: var(--ink-muted); font-size: 14px; }
+:is(.recognition-dialog, .roles-dialog, .curriculum-dialog, .attendance-dialog) > form > :is(footer, .form-actions), .wall-composer > footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 4px -24px 0;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.recognition-courses { margin: 0; padding: 0; border: 0; }
+.recognition-courses legend { margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.recognition-course { padding: 10px 4px; }
+.recognition-course:hover { background: var(--brand-wash); }
+.recognition-course input, .recognition-confirm input { accent-color: var(--color-brand); }
+.news-dialog-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+/* Jerarquía en celdas: nombre a 14px con peso, dato secundario a 13px atenuado. */
+.data-table td { padding: .8rem .85rem; }
+.data-table th { padding: 0 .85rem; }
+.data-table td:first-child { min-width: 200px; }
+.data-table td:first-child strong, .data-table .table-primary { font-size: 14px; font-weight: 600; color: var(--ink); }
+.data-table td span, .data-table td small { font-size: 13px; }
+.data-table td small { display: block; margin-top: .15rem; font-size: 12px; }
+.operation-table { min-width: 940px; }
+
+/* Ficha de persona en pestañas: sin numeración y con paneles a dos columnas. */
+.person-tab-grid:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+@media (max-width: 1020px) { .person-tab-grid:not([hidden]) { grid-template-columns: 1fr; } }
+.person-tab-form > section > header > span { display: none; }
+.detail-panel h3 { font-size: 15px; font-weight: 700; }
+/* Paneles de la ficha: superficie blanca, cabeceras claras y filas separadas. */
+.detail-panel { gap: .85rem; padding: 1.25rem; background: var(--surface); }
+.detail-panel > p, .detail-panel header > p:not(.eyebrow), .detail-panel section > p { margin: 0; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+.detail-panel .eyebrow { color: var(--color-brand); font-size: 11px; }
+.detail-panel h4 { margin: 0 0 .4rem; font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+.detail-panel section { display: grid; gap: .5rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.detail-panel section .form-select + button, .detail-panel section select + button { justify-self: start; }
+.person-roles-panel__list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem .85rem; border-radius: 8px; background: var(--surface); }
+.person-roles-panel__list > li > div:first-child { display: grid; gap: .1rem; }
+.person-roles-panel__list strong { font-size: 14px; }
+.person-roles-panel__list small { font-size: 12px; }
+.detail-panel > button, .detail-panel > div > button { justify-self: start; }
+.detail-list strong { font-size: 14px; font-weight: 600; }
+.detail-list span, .detail-list small { font-size: 12px; }
+.detail-list span::first-letter { text-transform: uppercase; }
+.detail-panel input::placeholder { font-weight: 400; letter-spacing: 0; text-transform: none; }
+.academic-history-card { min-height: 0; }
+.academic-history-card__heading h3 { font-size: 15px; }
+.academic-history-card__heading > button, .detail-list li > button { justify-self: start; }
+.detail-list li > button { height: 32px; padding: 0 .6rem; font-size: 13px; }
+.workshop-tabs button.is-active .workshop-tabs__icon { background: var(--color-brand); color: #fff; }
+.workshop-tabs button:hover strong { color: var(--color-brand); }

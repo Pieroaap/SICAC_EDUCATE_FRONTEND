@@ -8,7 +8,6 @@ import { getApiErrorMessage } from '../../../api/client';
 import { FormField } from '../../../components/FormField';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
-import { InlineAlert } from '../../../components/ui/States';
 import { useAuth } from '../AuthProvider';
 import { AuthLayout } from './AuthLayout';
 
@@ -50,19 +49,22 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <div className="grid gap-6">
-        <header>
-          <h1 className="text-[24px] font-bold tracking-[-0.02em] text-ink">Ingresar a SICAC</h1>
-          <p className="mt-1 text-[14px] text-ink-muted">Sistema académico del club. Ingresa con tu DNI y tu contraseña.</p>
+      <div className="auth-card">
+        <header className="grid gap-2">
+          <p className="eyebrow">Acceso institucional</p>
+          <h1>Bienvenido</h1>
+          <p>Ingresa tus credenciales para acceder al sistema.</p>
         </header>
 
         {typeof location.state === 'object'
           && location.state
           && 'passwordChanged' in location.state ? (
-            <InlineAlert tone="info">Tu contraseña fue actualizada. Inicia sesión nuevamente.</InlineAlert>
+            <div className="success-banner" role="status">
+              Tu contraseña fue actualizada. Inicia sesión nuevamente.
+            </div>
           ) : null}
 
-        <form className="grid gap-4" noValidate onSubmit={onSubmit}>
+        <form className="grid gap-5" noValidate onSubmit={onSubmit}>
           <FormField error={errors.dni?.message} htmlFor="dni" label="DNI">
             <Input
               autoComplete="username"
@@ -95,7 +97,7 @@ export function LoginPage() {
             </div>
           </FormField>
 
-          {submitError ? <InlineAlert>{submitError}</InlineAlert> : null}
+          {submitError ? <div className="error-banner" role="alert">{submitError}</div> : null}
 
           <Button className="w-full" disabled={isSubmitting} type="submit">
             {isSubmitting ? <LoaderCircle className="animate-spin" size={18} /> : null}

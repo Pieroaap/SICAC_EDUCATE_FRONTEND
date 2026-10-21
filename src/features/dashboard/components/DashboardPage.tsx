@@ -61,8 +61,8 @@ export function DashboardPage() {
           {dashboard.data.metrics.length > 0 ? (
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
               {dashboard.data.metrics.map((metric) => (
-                <Link className="group bg-surface px-5 py-4 hover:bg-canvas sm:px-6 sm:py-5" key={metric.key} to={fixRoute(metric.to)}>
-                  <p className="text-[13px] font-semibold text-ink-muted">{metric.label}</p>
+                <Link className="group bg-surface px-5 py-4 transition-colors hover:bg-brand-wash sm:px-6 sm:py-5" key={metric.key} to={fixRoute(metric.to)}>
+                  <p className="text-[13px] font-semibold text-ink-muted group-hover:text-brand">{metric.label}</p>
                   <p className="mt-1 text-[28px] leading-tight font-bold tracking-[-0.02em] tabular-nums text-ink">
                     {metric.value.toLocaleString('es-PE')}
                   </p>
@@ -76,9 +76,9 @@ export function DashboardPage() {
               <ul className="divide-y divide-line">
                 {dashboard.data.quickActions.map((action) => (
                   <li key={action.key}>
-                    <Link className="group flex items-center gap-3 px-5 py-3 text-[14px] hover:bg-canvas" to={fixRoute(action.to)}>
-                      <span className="flex-1 text-ink">{action.label}</span>
-                      <ArrowRight aria-hidden="true" className="size-4 text-faint group-hover:text-ink" />
+                    <Link className="group flex items-center gap-3 px-5 py-3 text-[14px] transition-colors hover:bg-brand-wash hover:text-brand" to={fixRoute(action.to)}>
+                      <span className="flex-1">{action.label}</span>
+                      <ArrowRight aria-hidden="true" className="size-4 text-faint group-hover:text-brand" />
                     </Link>
                   </li>
                 ))}
