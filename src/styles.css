@@ -2084,3 +2084,4 @@ button:disabled { cursor: default; }
 .error-banner { border-color: color-mix(in srgb, var(--color-danger) 30%, transparent); color: var(--color-danger); background: var(--color-danger-wash); }
 .success-banner { border-color: color-mix(in srgb, var(--color-success) 25%, transparent); color: var(--color-success); background: var(--color-success-wash); }
 .data-table td:first-child > a { display: block; }
+.data-table small, .data-table td span { text-transform: none; }
