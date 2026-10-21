@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../../../api/client';
 import { downloadDocument } from '../../documents/api/documentsApi';
 import { getPortalCourse } from '../api/studentPortalApi';
 import { PortalEmptyState, PortalErrorState, PortalLoadingState } from './PortalStates';
+import { weekdayLabel } from '../../../lib/labels';
 
 const fullDate = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium' });
 
@@ -32,7 +33,7 @@ export function StudentCoursePage() {
       </header>
 
       <section className="student-course-overview" aria-label="Resumen del curso">
-        <div><CalendarClock size={18} /><span>Horario</span><strong>{course.horarios[0] ? `${course.horarios[0].dia} ${course.horarios[0].horaInicio.slice(0, 5)}–${course.horarios[0].horaFin.slice(0, 5)}` : 'Por confirmar'}</strong></div>
+        <div><CalendarClock size={18} /><span>Horario</span><strong>{course.horarios[0] ? `${weekdayLabel[course.horarios[0].dia] ?? course.horarios[0].dia} ${course.horarios[0].horaInicio.slice(0, 5)}–${course.horarios[0].horaFin.slice(0, 5)}` : 'Por confirmar'}</strong></div>
         <div><MapPin size={18} /><span>Modalidad y lugar</span><strong>{course.horarios[0] ? `${course.horarios[0].modalidad} · ${course.horarios[0].ubicacion || 'Por confirmar'}` : 'Por confirmar'}</strong></div>
         <div><CalendarCheck size={18} /><span>Asistencia registrada</span><strong>{attendanceRate === null ? 'Sin registros' : `${attendanceRate}%`}</strong></div>
       </section>

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import { getPortalCourses, getPortalStart, getPortalWorkshops, type PortalAssessment } from '../api/studentPortalApi';
 import { PortalEmptyState, PortalErrorState, PortalLoadingState } from './PortalStates';
+import { weekdayLabel } from '../../../lib/labels';
 
 const dateTime = new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -16,7 +17,7 @@ function nextAssessment(items: PortalAssessment[] | undefined) {
 
 function firstSchedule(horarios: Array<{ dia: string; horaInicio: string; horaFin: string }>) {
   const schedule = horarios[0];
-  return schedule ? `${schedule.dia} · ${schedule.horaInicio.slice(0, 5)}–${schedule.horaFin.slice(0, 5)}` : 'Horario por confirmar';
+  return schedule ? `${weekdayLabel[schedule.dia] ?? schedule.dia} · ${schedule.horaInicio.slice(0, 5)}–${schedule.horaFin.slice(0, 5)}` : 'Horario por confirmar';
 }
 
 export function StudentPortalPage() {

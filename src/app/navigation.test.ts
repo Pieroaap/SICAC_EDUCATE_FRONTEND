@@ -9,7 +9,7 @@ describe('getNavigationGroups', () => {
 
   it('a un alumno le muestra su portal y lo institucional, sin gestión', () => {
     const items = getNavigationGroups(['ALUMNO']).flatMap((group) => group.items.map((item) => item.label));
-    expect(items).toEqual(['Mi portal', 'Mi historial', 'Noticias', 'Documentos institucionales']);
+    expect(items).toEqual(['Mi portal', 'Mi historial', 'Noticias', 'Documentos del club']);
   });
 
   it('muestra una sola vez cada opción al combinar roles gestores', () => {
@@ -34,7 +34,7 @@ describe('getNavigationGroups', () => {
       'Cursos por plan',
       'Periodos académicos',
       'Noticias',
-      'Documentos institucionales',
+      'Documentos del club',
       'Gestionar documentos',
     ]);
   });

@@ -93,7 +93,7 @@ const navigation: NavigationGroup[] = [
     label: 'Institucional',
     items: [
       { label: 'Noticias', to: '/noticias', icon: Megaphone },
-      { label: 'Documentos institucionales', to: '/biblioteca', icon: LibraryBig },
+      { label: 'Documentos del club', to: '/biblioteca', icon: LibraryBig },
       { label: 'Gestionar documentos', to: '/documentos', icon: FileText, allowed: identityManagers },
       { label: 'Privacidad', to: '/privacidad', icon: ShieldCheck, allowed: ['ADMINISTRADOR_SISTEMA'] },
     ],

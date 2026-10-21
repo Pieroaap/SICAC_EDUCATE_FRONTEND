@@ -125,3 +125,17 @@
   .student-history-periods em { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .student-loading-state__icon { animation: none; } }
+
+/* Portal alineado con Finanzas: sin bloque negro ni saludo gigante. */
+.student-home__heading h1, .student-course-hero h1 { margin: 0 0 .25rem; font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.student-home__heading .eyebrow { display: none; }
+.student-call-sheet { min-height: 0; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface); box-shadow: none; }
+.student-call-sheet::after { display: none; }
+.student-call-sheet__label { color: var(--ink-muted); }
+.student-call-sheet__content p, .student-call-sheet .student-empty-state p { color: var(--ink-muted); }
+.student-call-sheet__content h2 { font-size: 22px; letter-spacing: -.02em; }
+.student-call-sheet__content strong { color: var(--ink); }
+.student-call-sheet__content > span { border-color: var(--line); color: var(--ink-secondary); }
+.student-call-sheet .student-empty-state { color: var(--ink); }
+.student-call-sheet .student-empty-state > span { color: var(--color-brand); background: var(--color-brand-wash); }
+.student-course-list__schedule span { text-transform: capitalize; }
