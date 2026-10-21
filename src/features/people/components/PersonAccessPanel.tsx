@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { PersonDetail, RoleCode } from '../../../api/types';
 import { getApiErrorMessage } from '../../../api/client';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmDialog } from '../../../components/ui/Dialog';
 import {
   enablePersonAccess,
   resetPersonPassword,
@@ -21,6 +22,7 @@ type Props = {
 export function PersonAccessPanel({ actorPersonaId, actorRoles, onFeedback, person }: Props) {
   const queryClient = useQueryClient();
   const [role, setRole] = useState<ProvisionableRole>('PROFESOR');
+  const [confirmReset, setConfirmReset] = useState(false);
   const canEnable = canProvisionAccess(actorRoles);
   const isSelf = actorPersonaId === person.id;
   const canReset = canResetPassword(actorRoles, person) && !isSelf;
@@ -73,17 +75,26 @@ export function PersonAccessPanel({ actorPersonaId, actorRoles, onFeedback, pers
           <p>La cuenta está habilitada. Si la persona olvidó su clave, puedes reiniciarla al documento.</p>
           <Button
             disabled={!canReset || resetMutation.isPending}
-            onClick={() => {
-              if (!window.confirm('La clave volverá al documento y deberá cambiarse al iniciar sesión. ¿Continuar?')) return;
-              onFeedback({ type: 'success', message: 'Procesando reinicio de clave…' });
-              resetMutation.mutate();
-            }}
+            onClick={() => setConfirmReset(true)}
             type="button"
             variant="secondary"
           >
             {resetMutation.isPending ? <LoaderCircle className="animate-spin" size={17} /> : <KeyRound size={17} />}
             Reiniciar clave
           </Button>
+          <ConfirmDialog
+            busy={resetMutation.isPending}
+            confirmLabel="Reiniciar clave"
+            onClose={() => setConfirmReset(false)}
+            onConfirm={() => {
+              onFeedback({ type: 'success', message: 'Procesando reinicio de clave…' });
+              resetMutation.mutate(undefined, { onSettled: () => setConfirmReset(false) });
+            }}
+            open={confirmReset}
+            title="¿Reiniciar la clave?"
+          >
+            La clave volverá a ser el número de documento y la persona deberá cambiarla al iniciar sesión.
+          </ConfirmDialog>
           {!canReset ? (
             <small>
               {isSelf

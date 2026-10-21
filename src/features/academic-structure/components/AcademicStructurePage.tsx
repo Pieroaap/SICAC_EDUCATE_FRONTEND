@@ -51,7 +51,7 @@ const entityOptions: Array<{ key: EntityKey; label: string; icon: typeof Layers3
   { key: 'carreras', label: 'Carreras y planes', icon: Layers3 },
   { key: 'cursos', label: 'Cursos', icon: BookOpenCheck },
   { key: 'plan-cursos', label: 'Cursos por plan', icon: GitBranch },
-  { key: 'periodos-academicos', label: 'Periodos academicos', icon: CalendarDays },
+  { key: 'periodos-academicos', label: 'Periodos académicos', icon: CalendarDays },
 ];
 const emptyCourse: CourseValues = { codigo: '', nombre: '', tipo: 'obligatorio', estado: 'activo' };
 const emptyPlanCourse: PlanCourseValues = {
@@ -194,13 +194,13 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
         onSubmit={createForm.handleSubmit((values) => saveCareer.mutate(values))}
         title="carrera y plan inicial"
       >
-        <FormField error={createForm.formState.errors.codigo?.message} htmlFor="codigo" label="Codigo de carrera">
+        <FormField error={createForm.formState.errors.codigo?.message} htmlFor="codigo" label="Código de carrera">
           <Input id="codigo" {...createForm.register('codigo')} />
         </FormField>
         <FormField error={createForm.formState.errors.nombre?.message} htmlFor="nombre" label="Nombre de carrera">
           <Input id="nombre" {...createForm.register('nombre')} />
         </FormField>
-        <FormField error={createForm.formState.errors.descripcion?.message} htmlFor="descripcion" label="Descripcion">
+        <FormField error={createForm.formState.errors.descripcion?.message} htmlFor="descripcion" label="Descripción">
           <Input id="descripcion" {...createForm.register('descripcion')} />
         </FormField>
         <FormField error={createForm.formState.errors.planVersion?.message} htmlFor="planVersion" label="Version del plan inicial">
@@ -226,7 +226,7 @@ function CareersPlansEntity({ id, mode }: { id?: string; mode: Mode }) {
 
   return (
     <div className="career-plan-list">
-      {careers.isPending || plans.isPending ? <section className="table-state">Cargando informacion...</section> : null}
+      {careers.isPending || plans.isPending ? <section className="table-state">Cargando información…</section> : null}
       {careers.isError || plans.isError ? <section className="table-state is-error">No pudimos cargar carreras y planes.</section> : null}
       {careers.data?.map((career) => {
         const careerPlans = plans.data?.filter((plan) => plan.carreraId === career.id) ?? [];
@@ -369,7 +369,7 @@ function CourseEntity({ id, mode }: { id?: string; mode: Mode }) {
   if (mode !== 'list') {
     return (
       <EntityForm error={mutation.error} isPending={mutation.isPending} mode={mode} onCancel={() => navigate('/estructura/cursos')} onSubmit={form.handleSubmit((values) => mutation.mutate(values))} title="curso">
-        <FormField error={form.formState.errors.codigo?.message} htmlFor="codigo" label="Codigo">
+        <FormField error={form.formState.errors.codigo?.message} htmlFor="codigo" label="Código">
           <Input id="codigo" {...form.register('codigo')} />
         </FormField>
         <FormField error={form.formState.errors.nombre?.message} htmlFor="nombre" label="Nombre">
@@ -387,7 +387,7 @@ function CourseEntity({ id, mode }: { id?: string; mode: Mode }) {
   }
 
   return (
-    <AcademicTable columns={['Codigo', 'Nombre', 'Tipo', 'Estado', 'Acciones']} empty="Aun no hay cursos." isError={courses.isError} isPending={courses.isPending} onRetry={() => void courses.refetch()}>
+    <AcademicTable columns={['Código', 'Nombre', 'Tipo', 'Estado', 'Acciones']} empty="Aún no hay cursos." isError={courses.isError} isPending={courses.isPending} onRetry={() => void courses.refetch()}>
       {courses.data?.map((row) => (
         <tr key={row.id}>
           <td><span className="document-value">{row.codigo}</span></td>
@@ -586,7 +586,7 @@ function PlanCoursesEntity({ id, mode }: { id?: string; mode: Mode }) {
       ) : null}
       {selectedPlanFromUrl && rows.length === 0 && !planCourses.isPending ? (
         <section className="table-state">
-          <h2>Este plan aun no tiene cursos.</h2>
+          <h2>Este plan aún no tiene cursos.</h2>
           <p>Agrega el primer curso para comenzar la malla.</p>
         </section>
       ) : null}
@@ -748,7 +748,7 @@ function AcademicPeriodsEntity({ id, mode }: { id?: string; mode: Mode }) {
           />
         </FormField>
       </section>
-      <AcademicTable columns={['Carrera', 'Año', 'Periodo', 'Nombre', 'Inicio', 'Fin', 'Estado', 'Acciones']} empty="Aun no hay periodos academicos." isError={periods.isError} isPending={periods.isPending} onRetry={() => void periods.refetch()}>
+      <AcademicTable columns={['Carrera', 'Año', 'Periodo', 'Nombre', 'Inicio', 'Fin', 'Estado', 'Acciones']} empty="Aún no hay periodos académicos." isError={periods.isError} isPending={periods.isPending} onRetry={() => void periods.refetch()}>
         {periods.data?.map((period: AcademicPeriod) => (
           <tr key={period.id}>
             <td>{nameById(careers.data, period.carreraId)}</td>
@@ -785,13 +785,13 @@ function CatalogForm({
 }) {
   return (
     <EntityForm error={error} isPending={isPending} mode={mode} onCancel={onCancel} onSubmit={form.handleSubmit(onSubmit)} title={title}>
-      <FormField error={form.formState.errors.codigo?.message} htmlFor="codigo" label="Codigo">
+      <FormField error={form.formState.errors.codigo?.message} htmlFor="codigo" label="Código">
         <Input id="codigo" {...form.register('codigo')} />
       </FormField>
       <FormField error={form.formState.errors.nombre?.message} htmlFor="nombre" label="Nombre">
         <Input id="nombre" {...form.register('nombre')} />
       </FormField>
-      <FormField error={form.formState.errors.descripcion?.message} htmlFor="descripcion" label="Descripcion">
+      <FormField error={form.formState.errors.descripcion?.message} htmlFor="descripcion" label="Descripción">
         <Input id="descripcion" {...form.register('descripcion')} />
       </FormField>
       {mode === 'edit' ? <StateSelect register={form.register('estado')} /> : null}
@@ -877,12 +877,12 @@ function AcademicTable({
   if (isError) {
     return (
       <section className="table-state is-error">
-        <p>No pudimos cargar la informacion.</p>
+        <p>No pudimos cargar la información.</p>
         <button onClick={onRetry} type="button">Reintentar</button>
       </section>
     );
   }
-  if (isPending) return <section className="table-state">Cargando informacion...</section>;
+  if (isPending) return <section className="table-state">Cargando información…</section>;
   if (Array.isArray(rows) && rows.length === 0) {
     return (
       <section className="table-state">

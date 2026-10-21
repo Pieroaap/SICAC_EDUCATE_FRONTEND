@@ -711,13 +711,12 @@ button:disabled { cursor: default; }
   background: var(--control);
 }
 .data-table-wrap {
-  max-height: min(62vh, 760px);
-  overflow: auto;
+  overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface);
 }
-.data-table { width: 100%; border-collapse: collapse; min-width: 880px; }
+.data-table { width: 100%; border-collapse: collapse; }
 .data-table th {
   position: sticky;
   top: 0;
@@ -750,14 +749,14 @@ button:disabled { cursor: default; }
   display: block;
   color: var(--ink);
   font-size: 0.8rem;
-  text-transform: capitalize;
+  
 }
 .data-table .table-primary + span {
   display: block;
   margin-top: 0.2rem;
   color: var(--ink-muted);
   font-size: 0.74rem;
-  text-transform: capitalize;
+  
 }
 .table-actions { width: 1%; white-space: nowrap; }
 .table-action-button { min-height: 36px; padding-inline: 0.75rem; }
@@ -2071,3 +2070,17 @@ button:disabled { cursor: default; }
   .evaluation-components__footer > div { flex-direction: column-reverse; }
   .publish-act-panel { grid-template-columns: 1fr; }
 }
+
+
+/* ── Ajustes comunes alineados con Finanzas ─────────────────────────────── */
+.data-table th { font-size: 12px; letter-spacing: .04em; color: var(--ink-muted); }
+.data-table td { font-size: 14px; }
+.data-table tbody tr[data-href] { cursor: pointer; }
+.data-table tbody tr[data-href]:hover, .data-table tbody tr[data-href]:focus-visible { background: var(--canvas); outline: none; }
+.list-toolbar { border-radius: 10px; }
+.select-filter span { font-size: 11px; letter-spacing: .06em; }
+.table-state { border-radius: 10px; }
+.table-state button, .table-state a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.error-banner { border-color: color-mix(in srgb, var(--color-danger) 30%, transparent); color: var(--color-danger); background: var(--color-danger-wash); }
+.success-banner { border-color: color-mix(in srgb, var(--color-success) 25%, transparent); color: var(--color-success); background: var(--color-success-wash); }
+.data-table td:first-child > a { display: block; }

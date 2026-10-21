@@ -7,6 +7,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getApiErrorMessage } from '../../../api/client';
 import { StatusBadge } from '../../../components/StatusBadge';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmDialog } from '../../../components/ui/Dialog';
 import { useAuth } from '../../auth/AuthProvider';
 import { getPersonDetail, updatePerson, updateTeacherRoleStatus } from '../api/peopleApi';
 import { hasActiveRole, uniquePersonRoles } from '../personActions';
@@ -31,6 +32,7 @@ export function PersonDetailPage() {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [confirmStatus, setConfirmStatus] = useState(false);
   const {
     register,
     handleSubmit,
@@ -154,9 +156,7 @@ export function PersonDetailPage() {
     : `Se reactivará a ${person.nombres} ${person.apellidoPaterno}.`;
 
   function toggleStatus() {
-    if (!window.confirm(`${statusPrompt} ¿Deseas continuar?`)) return;
-    setFeedback(null);
-    statusMutation.mutate(nextStatus);
+    setConfirmStatus(true);
   }
 
   return (
@@ -394,6 +394,20 @@ export function PersonDetailPage() {
           </div>
         </footer>
       </form>
+      <ConfirmDialog
+        busy={statusMutation.isPending}
+        confirmLabel={statusActionLabel}
+        onClose={() => setConfirmStatus(false)}
+        onConfirm={() => {
+          setFeedback(null);
+          statusMutation.mutate(nextStatus, { onSettled: () => setConfirmStatus(false) });
+        }}
+        open={confirmStatus}
+        title={`¿${statusActionLabel}?`}
+        tone={nextStatus === 'inactivo' ? 'danger' : 'primary'}
+      >
+        {statusPrompt}
+      </ConfirmDialog>
     </main>
   );
 }

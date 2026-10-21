@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { Button } from './Button';
@@ -101,5 +101,66 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
     >
       <div className="text-[14px] text-ink-2">{children}</div>
     </Dialog>
+  );
+}
+
+interface ReasonDialogProps {
+  open: boolean;
+  title: string;
+  description?: ReactNode;
+  label: string;
+  confirmLabel: string;
+  onConfirm: (reason: string) => void;
+  onClose: () => void;
+  busy?: boolean;
+  tone?: 'primary' | 'danger';
+  minLength?: number;
+}
+
+/** Confirmación que pide un motivo escrito (reemplaza a window.prompt). */
+export function ReasonDialog({ open, title, description, label, confirmLabel, onConfirm, onClose, busy, tone = 'primary', minLength = 3 }: ReasonDialogProps) {
+  return open ? (
+    <ReasonDialogContent
+      busy={busy}
+      confirmLabel={confirmLabel}
+      description={description}
+      label={label}
+      minLength={minLength}
+      onClose={onClose}
+      onConfirm={onConfirm}
+      title={title}
+      tone={tone}
+    />
+  ) : null;
+}
+
+function ReasonDialogContent({ title, description, label, confirmLabel, onConfirm, onClose, busy, tone, minLength = 3 }: Omit<ReasonDialogProps, 'open'>) {
+  const [reason, setReason] = useState('');
+  const [touched, setTouched] = useState(false);
+  const short = reason.trim().length < minLength;
+  return (
+    <ConfirmDialog
+      busy={busy}
+      confirmLabel={confirmLabel}
+      onClose={onClose}
+      onConfirm={() => {
+        setTouched(true);
+        if (!short) onConfirm(reason.trim());
+      }}
+      open
+      title={title}
+      tone={tone}
+    >
+      {description ? <div className="mb-3">{description}</div> : null}
+      <label className="block text-[13px] font-semibold text-ink" htmlFor="reason-dialog-text">{label}</label>
+      <textarea
+        aria-invalid={touched && short ? true : undefined}
+        className="mt-1.5 block min-h-20 w-full rounded-md border border-control-line bg-control px-3 py-2 text-[14px] text-ink focus:border-ink focus:outline-none"
+        id="reason-dialog-text"
+        onChange={(event) => setReason(event.target.value)}
+        value={reason}
+      />
+      {touched && short ? <p className="mt-1 text-[13px] text-danger">Escribe al menos {minLength} caracteres.</p> : null}
+    </ConfirmDialog>
   );
 }
