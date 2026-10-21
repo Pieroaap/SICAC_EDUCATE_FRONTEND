@@ -40,7 +40,7 @@ export function DashboardPage() {
       <header className="dashboard-heading">
         <div>
           <p className="eyebrow">Panel general</p>
-          <h1>Bienvenid@, {firstName}</h1>
+          <h1>Hola, {firstName}</h1>
         </div>
         {data.periodoActivo ? (
           <div className="active-period">

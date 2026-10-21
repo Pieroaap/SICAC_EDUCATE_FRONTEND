@@ -5,7 +5,7 @@
 .recognition-courses { padding: 0; border: 0; min-width: 0; }
 .recognition-courses legend { font-weight: 600; margin-bottom: 8px; }
 .recognition-course { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.recognition-course input, .recognition-confirm input { margin-top: 5px; accent-color: #c41e3a; width: 18px; height: 18px; flex-shrink: 0; }
+.recognition-course input, .recognition-confirm input { margin-top: 5px; accent-color: var(--color-brand); width: 18px; height: 18px; flex-shrink: 0; }
 .recognition-course span { display: grid; gap: 4px; }
 .recognition-course small { color: var(--ink-secondary); }
 .recognition-confirm { display: flex; gap: 12px; align-items: flex-start; }
