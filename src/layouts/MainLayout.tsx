@@ -80,9 +80,16 @@ export function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
+  const { profile } = useAuth();
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname]);
+    // Título de la pestaña según la opción del menú más específica que coincide con la ruta.
+    const items = getNavigationGroups(profile?.roles.map((role) => role.codigo) ?? []).flatMap((group) => group.items);
+    const match = items
+      .filter((item) => location.pathname === item.to || (item.to !== '/' && location.pathname.startsWith(`${item.to}/`)))
+      .sort((a, b) => b.to.length - a.to.length)[0];
+    document.title = match ? `${match.label} · SICAC` : 'SICAC · Club Arte y Cultura';
+  }, [location.pathname, profile]);
 
   useEffect(() => {
     if (!menuOpen) return;

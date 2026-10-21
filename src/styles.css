@@ -2085,3 +2085,18 @@ button:disabled { cursor: default; }
 .success-banner { border-color: color-mix(in srgb, var(--color-success) 25%, transparent); color: var(--color-success); background: var(--color-success-wash); }
 .data-table td:first-child > a { display: block; }
 .data-table small, .data-table td span { text-transform: none; }
+
+/* El rojo de marca queda para identidad y alertas; lo decorativo pasa a neutro. */
+.entity-form > section > header > span { color: var(--ink-secondary); background: var(--subtle); }
+.search-box__status { color: var(--ink-muted); }
+.academic-tabs a.is-active { color: var(--ink); background: var(--subtle); border-color: var(--line); }
+.workshop-tabs button.is-active { border-color: var(--line-strong); background: var(--subtle); }
+.workshop-card > span { color: var(--ink-muted); }
+.portal-count { background: var(--subtle); color: var(--ink-secondary); }
+.wall-content a, .text-link, .empty-panel button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.wall-content a:hover { color: var(--ink-secondary); }
+.form-select:focus { border-color: var(--ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 12%, transparent); }
+.wall-file-picker:focus-within .wall-file-picker__control { border-color: var(--ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 12%, transparent); }
+.field-error { color: var(--color-danger); }
+.active-period svg { color: var(--ink-muted); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }

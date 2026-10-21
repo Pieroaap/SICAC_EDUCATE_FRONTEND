@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
@@ -20,9 +20,6 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
-  useEffect(() => {
-    document.title = `${title} · SICAC`;
-  }, [title]);
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
