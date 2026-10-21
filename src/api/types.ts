@@ -79,6 +79,7 @@ export type PersonDetail = Omit<PersonListItem, 'roles'> & {
     periodoIngreso: string;
     beneficio: 'becado' | 'credito' | 'becado_credito' | 'normal';
     tipoBeneficio: 'regular' | 'media_beca' | 'tercio_beca' | 'especial' | 'beca_completa';
+    porcentajeBeneficio?: number | null;
     condicionMedica: string | null;
   } | null;
   roles: Array<{
@@ -131,6 +132,7 @@ export type StudentListItem = {
   periodoIngreso: string;
   beneficio: 'becado' | 'credito' | 'becado_credito' | 'normal';
   tipoBeneficio: 'regular' | 'media_beca' | 'tercio_beca' | 'especial' | 'beca_completa';
+  porcentajeBeneficio?: number | null;
   tieneAcceso: boolean;
   carrera: string | null;
   plan: string | null;

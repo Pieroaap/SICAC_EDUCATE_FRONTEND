@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createPersonSchema,
+  studentProfileSchema,
   emptyCreatePersonValues,
   emptyPersonValues,
   emptyStudentProfileValues,
@@ -12,6 +13,16 @@ import {
 } from './personForm';
 
 describe('personForm helpers', () => {
+  it('envía el porcentaje explícito de beca y crédito sin convertir la clasificación', () => {
+    for (const beneficio of ['becado', 'credito'] as const) {
+      expect(toStudentProfilePayload({ ...emptyStudentProfileValues, beneficio, tipoBeneficio: 'media_beca', porcentajeBeneficio: 27.35 }))
+        .toMatchObject({ beneficio, porcentajeBeneficio: 27.35 });
+    }
+    expect(toStudentProfilePayload({ ...emptyStudentProfileValues, porcentajeBeneficio: 50 }).porcentajeBeneficio).toBeNull();
+  });
+  it.each([-1, 101, 25.555])('rechaza porcentaje %s', (porcentajeBeneficio) => {
+    expect(studentProfileSchema.safeParse({ ...emptyStudentProfileValues, porcentajeBeneficio }).success).toBe(false);
+  });
   it('conserva los ceros iniciales del DNI al preparar los datos', () => {
     expect(toPersonPayload({ ...emptyPersonValues, numeroDocumento: '01234567' }).numeroDocumento).toBe('01234567');
   });

@@ -177,7 +177,7 @@ export function StudentsListPage() {
                     </td>
                     <td>
                       <strong className="table-primary">{humanize(student.beneficio)}</strong>
-                      <span>{humanize(student.tipoBeneficio)}</span>
+                      {student.beneficio !== 'normal' && <span>{student.porcentajeBeneficio == null ? 'Porcentaje no registrado' : `${student.porcentajeBeneficio} %`}</span>}
                     </td>
                     <td>{student.tieneAcceso ? 'Habilitado' : 'Sin acceso'}</td>
                     <td>
