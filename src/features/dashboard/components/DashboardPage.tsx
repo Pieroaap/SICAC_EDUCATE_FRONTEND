@@ -28,8 +28,8 @@ export function DashboardPage() {
         title={`Hola, ${firstName}`}
         description={
           period ? (
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays aria-hidden="true" className="size-4" />
+            <span>
+              <CalendarDays aria-hidden="true" className="mr-1.5 inline size-4 align-[-3px]" />
               Periodo activo: <strong className="font-semibold text-ink">{period.nombre}</strong> · del {formatDay(period.fechaInicio)} al {formatDay(period.fechaFin)}
             </span>
           ) : dashboard.isSuccess ? 'No hay un periodo académico activo.' : undefined
@@ -59,9 +59,9 @@ export function DashboardPage() {
           ) : null}
 
           {dashboard.data.metrics.length > 0 ? (
-            <div className="grid divide-y divide-line rounded-lg border border-line bg-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
               {dashboard.data.metrics.map((metric) => (
-                <Link className="group px-6 py-5 hover:bg-canvas" key={metric.key} to={fixRoute(metric.to)}>
+                <Link className="group bg-surface px-5 py-4 hover:bg-canvas sm:px-6 sm:py-5" key={metric.key} to={fixRoute(metric.to)}>
                   <p className="text-[13px] font-semibold text-ink-muted">{metric.label}</p>
                   <p className="mt-1 text-[28px] leading-tight font-bold tracking-[-0.02em] tabular-nums text-ink">
                     {metric.value.toLocaleString('es-PE')}
