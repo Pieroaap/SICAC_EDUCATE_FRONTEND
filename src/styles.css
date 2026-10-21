@@ -2100,3 +2100,18 @@ button:disabled { cursor: default; }
 .field-error { color: var(--color-danger); }
 .active-period svg { color: var(--ink-muted); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
+/* Letras de nota: verde aprueba, ámbar en proceso, rojo desaprobado. */
+.gradebook-table td > span, .gradebook-average span { color: var(--ink-muted); }
+.gradebook-table [data-grade="A"], .gradebook-table [data-grade="B"] { color: var(--color-success); }
+.gradebook-table [data-grade="C"] { color: var(--color-warning); }
+.gradebook-table [data-grade="D"] { color: var(--color-danger); }
+
+/* Asistencia: lista limpia en lugar de tarjetas con borde de color. */
+.attendance-roster { gap: 0 !important; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.attendance-student { border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+.attendance-student:last-child { border-bottom: 0 !important; }
+.attendance-summary { display: flex !important; gap: 1rem !important; }
+.attendance-summary > div { display: flex !important; flex-direction: row-reverse; align-items: baseline; gap: .3rem; padding: 0 !important; border: 0 !important; background: none !important; }
+.attendance-summary dt { color: var(--ink-muted); font-size: 12px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; }
+.attendance-summary dd { margin: 0; font-size: 14px !important; font-weight: 700; }
+.attendance-summary dt { white-space: nowrap; }

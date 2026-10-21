@@ -74,7 +74,7 @@ export function GradebookPage() {
 
   return (
     <main className="page-shell evaluation-page">
-      <Link className="back-link" to="/evaluacion"><ArrowLeft size={17} /> Volver a Evaluación académica</Link>
+      <Link className="back-link" to="/evaluacion"><ArrowLeft size={17} /> Volver a Notas</Link>
       <header className="page-heading evaluation-heading">
         <div>
           <p className="eyebrow">{data.course.periodoNombre}</p>
