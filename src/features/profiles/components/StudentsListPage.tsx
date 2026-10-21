@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { GraduationCap, SquarePen } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ActiveState, StudentState } from '../../../api/types';
 import { Button } from '../../../components/ui/Button';
 import { cn } from '../../../lib/cn';
+import { benefitLabel, humanizeCode } from '../../../lib/labels';
 import { useDebouncedValue } from '../../../lib/useDebouncedValue';
 import { getStudents } from '../api/profilesApi';
 import { DirectoryPagination, DirectoryToolbar } from './DirectoryControls';
@@ -24,12 +25,10 @@ const stateLabels: Record<StudentState, string> = {
   graduado: 'Graduado',
 };
 
-function humanize(value: string) {
-  return value.replaceAll('_', ' ');
-}
 
 export function StudentsListPage() {
   const access = useDirectoryAccess();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') ?? '';
   const statusParam = searchParams.get('estado');
@@ -157,14 +156,20 @@ export function StudentsListPage() {
                   <th>Beneficio</th>
                   <th>Acceso</th>
                   <th>Estado del alumno</th>
-                  <th>Acciones</th>
-                </tr>
+                                  </tr>
               </thead>
               <tbody>
                 {result.data.map((student) => (
-                  <tr key={student.id}>
+                  <tr
+                    data-href={`/personas/${student.id}`}
+                    key={student.id}
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('button, a')) return;
+                      navigate(`/personas/${student.id}`);
+                    }}
+                  >
                     <td>
-                      <strong>{student.apellidos} {student.nombres}</strong>
+                      <Link className="font-semibold text-ink hover:underline" to={`/personas/${student.id}`}>{student.apellidos} {student.nombres}</Link>
                       <span>DNI {student.dni}</span>
                     </td>
                     <td>
@@ -176,27 +181,22 @@ export function StudentsListPage() {
                       <span>{student.plan ?? 'Sin plan asignado'}</span>
                     </td>
                     <td>
-                      <strong className="table-primary">{humanize(student.beneficio)}</strong>
-                      {student.beneficio !== 'normal' && <span>{student.porcentajeBeneficio == null ? 'Porcentaje no registrado' : `${student.porcentajeBeneficio} %`}</span>}
+                      <strong className="table-primary">{benefitLabel[student.beneficio] ?? humanizeCode(student.beneficio)}</strong>
+                      {student.beneficio !== 'normal' ? <span>{student.porcentajeBeneficio == null ? 'Porcentaje no registrado' : `${student.porcentajeBeneficio} %`}</span> : null}
                     </td>
-                    <td>{student.tieneAcceso ? 'Habilitado' : 'Sin acceso'}</td>
+                    <td>
+                      {student.tieneAcceso ? 'Habilitado' : access.canGiveAccess ? (
+<DirectoryAccessButton
+                        disabled={access.mutation.isPending || students.isPlaceholderData}
+                        pending={access.mutation.isPending && access.mutation.variables?.personId === student.id}
+                        onClick={() => access.mutation.mutate({ personId: student.id, name: `${student.apellidos} ${student.nombres}`, initialRole: 'ALUMNO' })}
+                      />
+                      ) : 'Sin acceso'}
+                    </td>
                     <td>
                       <span className={cn('profile-state', `is-${student.estado}`)}>
                         {stateLabels[student.estado]}
                       </span>
-                    </td>
-                    <td className="table-actions">
-                      {access.canGiveAccess && !student.tieneAcceso ? <DirectoryAccessButton
-                        disabled={access.mutation.isPending || students.isPlaceholderData}
-                        pending={access.mutation.isPending && access.mutation.variables?.personId === student.id}
-                        onClick={() => access.mutation.mutate({ personId: student.id, name: `${student.apellidos} ${student.nombres}`, initialRole: 'ALUMNO' })}
-                      /> : null}
-                      <Button asChild className="table-action-button" variant="ghost">
-                        <Link to={`/personas/${student.id}`}>
-                          <SquarePen size={15} />
-                          Ver ficha
-                        </Link>
-                      </Button>
                     </td>
                   </tr>
                 ))}

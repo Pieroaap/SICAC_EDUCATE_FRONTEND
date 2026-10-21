@@ -7,6 +7,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getApiErrorMessage } from '../../../api/client';
 import { StatusBadge } from '../../../components/StatusBadge';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmDialog } from '../../../components/ui/Dialog';
 import { useAuth } from '../../auth/AuthProvider';
 import { getPersonDetail, updatePerson, updateTeacherRoleStatus } from '../api/peopleApi';
 import { hasActiveRole, uniquePersonRoles } from '../personActions';
@@ -26,11 +27,14 @@ import { PersonAcademicRecordsPanel } from './PersonAcademicRecordsPanel';
 import { PersonRegularAcademicHistoryPanel } from './PersonRegularAcademicHistoryPanel';
 import { PersonRolesPanel } from './PersonRolesPanel';
 
+const documentTypeLabel: Record<string, string> = { dni: 'DNI', pasaporte: 'Pasaporte', carnet_extranjeria: 'Carné de extranjería', otro: 'Otro' };
+
 export function PersonDetailPage() {
   const { personId = '' } = useParams();
   const { profile } = useAuth();
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [confirmStatus, setConfirmStatus] = useState(false);
   const {
     register,
     handleSubmit,
@@ -154,9 +158,7 @@ export function PersonDetailPage() {
     : `Se reactivará a ${person.nombres} ${person.apellidoPaterno}.`;
 
   function toggleStatus() {
-    if (!window.confirm(`${statusPrompt} ¿Deseas continuar?`)) return;
-    setFeedback(null);
-    statusMutation.mutate(nextStatus);
+    setConfirmStatus(true);
   }
 
   return (
@@ -166,11 +168,20 @@ export function PersonDetailPage() {
         Volver a Personas
       </Link>
 
-      <header className="page-heading detail-heading">
-        <div>
-          <p className="eyebrow">Identidad</p>
+      <header className="mb-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-[26px] leading-tight font-bold tracking-[-0.02em] text-ink">{personName}</h1>
+          <StatusBadge active={person.estado === 'activo'} />
+          {currentRoles.map((role) => (
+            <span className="rounded-sm bg-subtle px-2 py-0.5 text-[12px] font-semibold text-ink-secondary" key={role.codigo}>{role.nombre}</span>
+          ))}
         </div>
-        <StatusBadge active={person.estado === 'activo'} />
+        <p className="mt-1.5 text-[14px] text-ink-muted">
+          {documentTypeLabel[person.tipoDocumento] ?? person.tipoDocumento} {person.numeroDocumento}
+          {' · '}{person.correo ?? 'Sin correo'}
+          {' · '}{person.telefono ?? 'Sin teléfono'}
+          {' · '}{person.tieneAcceso ? 'Con acceso al sistema' : 'Sin acceso al sistema'}
+        </p>
       </header>
 
       {feedback ? (
@@ -179,69 +190,6 @@ export function PersonDetailPage() {
         </div>
       ) : null}
 
-      <section className="person-summary-grid" aria-label="Resumen de la persona">
-        <article className="person-summary-card person-summary-card--hero">
-          <p className="eyebrow">Ficha</p>
-          <strong>{personName}</strong>
-          <span>{person.estado === 'activo' ? 'Registro activo' : 'Registro inactivo'}</span>
-          <dl className="person-summary-card__legacy">
-            <div>
-              <dt>Correo</dt>
-              <dd>{person.correo ?? 'Sin correo registrado'}</dd>
-            </div>
-            <div>
-              <dt>Teléfono</dt>
-              <dd>{person.telefono ?? 'Sin teléfono registrado'}</dd>
-            </div>
-          </dl>
-        </article>
-
-        <article className="person-summary-card person-summary-card--data">
-          <p className="eyebrow">Datos</p>
-          <dl>
-            <div>
-              <dt>{person.tipoDocumento.replaceAll('_', ' ')}</dt>
-              <dd>{person.numeroDocumento}</dd>
-            </div>
-            <div>
-              <dt>Correo</dt>
-              <dd>{person.correo ?? 'Sin correo registrado'}</dd>
-            </div>
-            <div>
-              <dt>Teléfono</dt>
-              <dd>{person.telefono ?? 'Sin teléfono registrado'}</dd>
-            </div>
-            <div>
-              <dt>Acceso</dt>
-              <dd>{person.tieneAcceso ? 'Cuenta habilitada' : 'Sin acceso al sistema'}</dd>
-            </div>
-          </dl>
-          <strong>{person.tieneAcceso ? 'Cuenta habilitada' : 'Sin acceso al sistema'}</strong>
-          <span>
-            {person.tieneAcceso
-              ? 'Puede autenticarse según sus credenciales y roles vigentes.'
-              : 'La identidad existe, pero todavía no tiene cuenta operativa.'}
-          </span>
-        </article>
-
-        <article className="person-summary-card">
-          <p className="eyebrow">Roles</p>
-          <div className="role-list">
-            {currentRoles.length > 0
-              ? currentRoles.map((role) => (
-                <span key={role.codigo}>
-                  {role.nombre}
-                </span>
-              ))
-              : <em>Sin rol asignado</em>}
-          </div>
-          <span className="person-summary-note">
-            {currentRoles.length > 0
-              ? 'Se muestran únicamente los roles vigentes.'
-              : 'No tiene roles vigentes.'}
-          </span>
-        </article>
-      </section>
 
       
 
@@ -394,6 +342,20 @@ export function PersonDetailPage() {
           </div>
         </footer>
       </form>
+      <ConfirmDialog
+        busy={statusMutation.isPending}
+        confirmLabel={statusActionLabel}
+        onClose={() => setConfirmStatus(false)}
+        onConfirm={() => {
+          setFeedback(null);
+          statusMutation.mutate(nextStatus, { onSettled: () => setConfirmStatus(false) });
+        }}
+        open={confirmStatus}
+        title={`¿${statusActionLabel}?`}
+        tone={nextStatus === 'inactivo' ? 'danger' : 'primary'}
+      >
+        {statusPrompt}
+      </ConfirmDialog>
     </main>
   );
 }

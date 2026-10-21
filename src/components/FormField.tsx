@@ -9,13 +9,13 @@ type FormFieldProps = {
 
 export function FormField({ label, htmlFor, error, children }: FormFieldProps) {
   return (
-    <div className="grid gap-2">
-      <label className="text-sm font-semibold text-ink" htmlFor={htmlFor}>
+    <div className="grid gap-1.5">
+      <label className="text-[13px] font-semibold text-ink" htmlFor={htmlFor}>
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-sm text-brand" id={`${htmlFor}-error`} role="alert">{error}</p>
+        <p className="text-[13px] text-danger" id={`${htmlFor}-error`} role="alert">{error}</p>
       ) : null}
     </div>
   );

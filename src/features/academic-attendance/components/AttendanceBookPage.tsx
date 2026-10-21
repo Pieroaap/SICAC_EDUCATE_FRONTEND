@@ -117,10 +117,10 @@ export function AttendanceBookPage() {
                 >
                   {stateOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
-                <dl className="attendance-summary">
+                <dl className="attendance-summary" aria-label="Acumulado del periodo">
                   <div><dt>Faltas</dt><dd>{summary.absences}</dd></div>
                   <div><dt>Tardanzas</dt><dd>{summary.lateArrivals}</dd></div>
-                  <div><dt>Equivalentes</dt><dd>{summary.equivalentAbsences}</dd></div>
+                  <div><dt title="Faltas más tardanzas convertidas a faltas">Faltas equivalentes</dt><dd>{summary.equivalentAbsences}</dd></div>
                 </dl>
                 <span className={`attendance-risk is-${status}`}>
                   {status === 'retirado' ? 'Retirado' : status === 'riesgo' ? 'En riesgo' : 'Regular'}

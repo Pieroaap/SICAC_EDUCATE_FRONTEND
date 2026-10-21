@@ -7,7 +7,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
       <input
         ref={ref}
         className={cn(
-          'min-h-12 w-full rounded-lg border border-control-line bg-control px-3.5 text-[15px] text-ink outline-none transition-[border-color,box-shadow,background-color] placeholder:text-ink-muted focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:opacity-60',
+          'h-10 w-full rounded-md border border-control-line bg-control px-3 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-ink focus:ring-2 focus:ring-ink/10 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-muted',
           className,
         )}
         {...props}

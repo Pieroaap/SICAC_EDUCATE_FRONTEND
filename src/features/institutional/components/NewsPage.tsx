@@ -41,12 +41,12 @@ export function NewsPage() {
     {news.data?.data.length === 0 ? <p className="operation-empty">{manage ? 'No hay publicaciones registradas.' : 'Aún no hay noticias publicadas.'}</p> : null}
     {download.error ? <div className="error-banner" role="alert">{getApiErrorMessage(download.error, 'No se pudo descargar el archivo.')}</div> : null}
     <section className="institutional-list">{news.data?.data.map((post) => <article className="institutional-post" key={post.id}>
-      <header>{post.fijada ? <strong>Destacada</strong> : null}<time>{new Date(post.publicadaAt ?? post.createdAt).toLocaleDateString('es-PE')}</time>{manage ? <span>{post.estado}</span> : null}</header>
+      <header>{post.fijada ? <strong>Destacada</strong> : null}<time>{new Date(post.publicadaAt ?? post.createdAt).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}</time>{manage ? <span>{({ borrador: 'Borrador', publicada: 'Publicada', retirada: 'Retirada' } as Record<string, string>)[post.estado] ?? post.estado}</span> : null}</header>
       <div className={post.imagenDocumentoId ? 'news-content news-content-with-image' : 'news-content'}>
         <div><h2>{post.titulo}</h2><div className="institutional-text">{post.contenido}</div></div>
         {post.imagenDocumentoId ? <NewsImage postId={post.id} imageId={post.imagenDocumentoId} title={post.titulo} /> : null}
       </div>
-      <footer>{post.documentos.map((file) => <Button key={file.id} variant="secondary" disabled={download.isPending} onClick={() => download.mutate(file.id)}>{file.titulo || file.nombreOriginal}</Button>)}{manager ? <Button variant="secondary" onClick={() => setEditing(post)}>Editar publicación</Button> : null}{admin ? <Button variant="destructive" onClick={() => setDeleting(post)}>Eliminar publicación</Button> : null}</footer>
+      <footer>{post.documentos.map((file) => <Button key={file.id} variant="secondary" disabled={download.isPending} onClick={() => download.mutate(file.id)}>{file.titulo || file.nombreOriginal}</Button>)}{manager ? <Button aria-label="Editar publicación" variant="secondary" onClick={() => setEditing(post)}>Editar</Button> : null}{admin ? <Button aria-label="Eliminar publicación" variant="ghost" className="text-danger hover:text-danger" onClick={() => setDeleting(post)}>Eliminar</Button> : null}</footer>
     </article>)}</section>
     <div className="institutional-pagination"><Button variant="secondary" disabled={page === 1 || news.isFetching} onClick={() => setPage(page - 1)}>Anterior</Button><span>Página {page} de {Math.max(1, news.data?.pagination.totalPages ?? 1)}</span><Button variant="secondary" disabled={!news.data || page >= news.data.pagination.totalPages || news.isFetching} onClick={() => setPage(page + 1)}>Siguiente</Button></div>
   </main>;

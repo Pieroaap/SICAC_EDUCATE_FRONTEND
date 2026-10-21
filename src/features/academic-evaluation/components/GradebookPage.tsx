@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getApiErrorMessage } from '../../../api/client';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmDialog } from '../../../components/ui/Dialog';
 import {
   getAcademicAct,
   getGradebook,
@@ -20,6 +21,7 @@ export function GradebookPage() {
   const queryClient = useQueryClient();
   const componentsDialogRef = useRef<HTMLDialogElement>(null);
   const [componentsDialogVersion, setComponentsDialogVersion] = useState(0);
+  const [confirmPublish, setConfirmPublish] = useState(false);
   const gradebook = useQuery({
     queryKey: ['evaluation', 'gradebook', courseId],
     queryFn: () => getGradebook(courseId),
@@ -72,7 +74,7 @@ export function GradebookPage() {
 
   return (
     <main className="page-shell evaluation-page">
-      <Link className="back-link" to="/evaluacion"><ArrowLeft size={17} /> Volver a Evaluación académica</Link>
+      <Link className="back-link" to="/evaluacion"><ArrowLeft size={17} /> Volver a Notas</Link>
       <header className="page-heading evaluation-heading">
         <div>
           <p className="eyebrow">{data.course.periodoNombre}</p>
@@ -157,14 +159,22 @@ export function GradebookPage() {
           </div>
           <Button
             disabled={!complete || publish.isPending}
-            onClick={() => {
-              if (window.confirm('El acta quedará bloqueada definitivamente. ¿Deseas cerrar y publicar?')) publish.mutate();
-            }}
+            onClick={() => setConfirmPublish(true)}
             type="button"
           >
             <LockKeyhole size={17} /> {publish.isPending ? 'Publicando…' : 'Cerrar y publicar'}
           </Button>
           {!complete ? <small>Completa evaluaciones, pesos y todas las notas para habilitar el cierre.</small> : null}
+          <ConfirmDialog
+            busy={publish.isPending}
+            confirmLabel="Cerrar y publicar"
+            onClose={() => setConfirmPublish(false)}
+            onConfirm={() => publish.mutate(undefined, { onSettled: () => setConfirmPublish(false) })}
+            open={confirmPublish}
+            title="¿Cerrar y publicar el acta?"
+          >
+            El acta quedará bloqueada definitivamente: no se podrán cambiar componentes ni notas, y las notas pasarán al historial de cada alumno.
+          </ConfirmDialog>
         </section>
       )}
     </main>

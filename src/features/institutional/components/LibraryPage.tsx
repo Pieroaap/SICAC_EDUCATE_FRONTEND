@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getApiErrorMessage } from '../../../api/client';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmDialog } from '../../../components/ui/Dialog';
 import { FormField } from '../../../components/FormField';
 import { useAuth } from '../../auth/AuthProvider';
 import { downloadDocument, removeDocument } from '../../documents/api/documentsApi';
@@ -25,22 +26,27 @@ export function LibraryPage() {
     client.invalidateQueries({ queryKey: ['institutional-news'] }), client.invalidateQueries({ queryKey: ['documents'] }),
   ]); };
   const remove = useMutation({ mutationFn: removeDocument, onSuccess: refresh });
+  const [publishing, setPublishing] = useState(false);
+  const [removing, setRemoving] = useState<{ id: string; titulo?: string | null; nombreOriginal: string } | null>(null);
   const download = useMutation({ mutationFn: downloadDocument });
-  return <main className="page-shell"><header className="page-heading"><div><p className="eyebrow">Comunidad</p><h1>Documentos institucionales</h1><p>Horarios, reglamentos y archivos compartidos por la institución.</p></div></header>
-    {canPublish ? <LibraryPublisher onPublished={refresh} /> : null}
+  return <main className="page-shell"><header className="page-heading"><div><h1>Documentos del club</h1><p>Horarios, reglamentos y archivos compartidos por la institución.</p></div>{canPublish && !publishing ? <Button onClick={() => setPublishing(true)}>Publicar documento</Button> : null}</header>
+    {canPublish && publishing ? <LibraryPublisher onClose={() => setPublishing(false)} onPublished={refresh} /> : null}
+    <ConfirmDialog busy={remove.isPending} confirmLabel="Retirar archivo" onClose={() => setRemoving(null)} onConfirm={() => removing && remove.mutate(removing.id, { onSettled: () => setRemoving(null) })} open={!!removing} title="¿Retirar este documento?" tone="danger">
+      «{removing?.titulo || removing?.nombreOriginal}» dejará de estar disponible para alumnos y profesores.
+    </ConfirmDialog>
     {files.isPending ? <p role="status">Cargando documentos…</p> : null}
     {files.isError ? <div className="error-banner" role="alert">No se pudieron cargar los documentos. <Button variant="secondary" onClick={() => void files.refetch()}>Reintentar</Button></div> : null}
     {files.data?.data.length === 0 ? <p className="operation-empty">No hay documentos institucionales publicados.</p> : null}
     {remove.error || download.error ? <div className="error-banner" role="alert">{getApiErrorMessage(remove.error ?? download.error, 'No se pudo completar la acción.')}</div> : null}
     <section className="institutional-list">{files.data?.data.map((file) => <article className="institutional-post" key={file.id}>
       <header><span>{Math.ceil(file.tamanoBytes / 1024)} KiB</span></header><h2>{file.titulo || file.nombreOriginal}</h2>{file.titulo ? <p>{file.nombreOriginal}</p> : null}
-      <footer><Button variant="secondary" disabled={download.isPending} onClick={() => download.mutate(file.id)}>Descargar</Button>{canPublish ? <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate(file.id)}>Retirar archivo</Button> : null}</footer>
+      <footer><Button variant="secondary" disabled={download.isPending} onClick={() => download.mutate(file.id)}>Descargar</Button>{canPublish ? <Button variant="ghost" disabled={remove.isPending} onClick={() => setRemoving(file)}>Retirar archivo</Button> : null}</footer>
     </article>)}</section>
     <div className="institutional-pagination"><Button variant="secondary" disabled={page === 1 || files.isFetching} onClick={() => setPage(page - 1)}>Anterior</Button><span>Página {page} de {Math.max(1, files.data?.pagination.totalPages ?? 1)}</span><Button variant="secondary" disabled={!files.data || page >= files.data.pagination.totalPages || files.isFetching} onClick={() => setPage(page + 1)}>Siguiente</Button></div>
   </main>;
 }
 
-function LibraryPublisher({ onPublished }: { onPublished: () => Promise<void> }) {
+function LibraryPublisher({ onPublished, onClose }: { onPublished: () => Promise<void>; onClose: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -49,7 +55,7 @@ function LibraryPublisher({ onPublished }: { onPublished: () => Promise<void> })
   const upload = useMutation({ mutationFn: (values: Values) => publishLibraryFile(file!, values.compartir, values.titulo), onSuccess: async () => {
     setFile(null); form.reset(); if (ref.current) ref.current.value = ''; setSuccess(true); await onPublished();
   } });
-  return <section className="detail-panel"><h2>Publicar un documento institucional</h2><p>Comparte archivos para que alumnos y profesores puedan consultarlos y descargarlos.</p>
+  return <section className="detail-panel"><div className="flex items-start justify-between gap-3"><div><h2>Publicar un documento</h2><p>Alumnos y profesores podrán consultarlo y descargarlo.</p></div><Button variant="ghost" onClick={onClose}>Cerrar</Button></div>
     {success ? <p role="status">Documento institucional publicado.</p> : null}
     <form className="institutional-form" onSubmit={form.handleSubmit((values) => {
       if (!file || file.size === 0 || file.size > 25 * 1024 * 1024) { setFileError('Seleccione un archivo de entre 1 byte y 25 MiB.'); return; }
