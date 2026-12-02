@@ -24,6 +24,10 @@ export const studentProfileSchema = z.object({
   cicloIngreso: z.enum(['I', 'II', 'III']).optional(),
   beneficio: z.enum(['becado', 'credito', 'becado_credito', 'normal']),
   tipoBeneficio: z.enum(['regular', 'media_beca', 'tercio_beca', 'especial', 'beca_completa']),
+  porcentajeBeneficio: z.number().min(0).max(100).refine(
+    (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8,
+    'Máximo 2 decimales',
+  ).nullable().optional(),
   condicionMedica: z.string().trim().max(1000, 'Máximo 1000 caracteres').optional(),
 });
 
@@ -56,6 +60,9 @@ export const createPersonSchema = personSchema.extend({
     });
   }
   if (value.initialRole === 'ALUMNO') {
+    if (value.alumnoPerfil?.beneficio !== 'normal' && value.alumnoPerfil?.porcentajeBeneficio == null) {
+      ctx.addIssue({ code: 'custom', message: 'Ingresa el porcentaje del beneficio', path: ['alumnoPerfil', 'porcentajeBeneficio'] });
+    }
     if (!z.uuid().safeParse(value.initialRegistration?.carreraId).success) {
       ctx.addIssue({
         code: 'custom',
@@ -184,6 +191,7 @@ export function toStudentProfilePayload(values: StudentProfileValues) {
   const { cicloIngreso, ...profile } = values;
   return {
     ...profile,
+    porcentajeBeneficio: values.beneficio === 'normal' ? null : values.porcentajeBeneficio,
     periodoIngreso: `${values.anioIngreso}-${cicloIngreso ?? values.periodoIngreso.trim().split('-').at(-1)}`,
     condicionMedica: values.condicionMedica?.trim() || null,
   };

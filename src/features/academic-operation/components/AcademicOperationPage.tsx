@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ClipboardList, Megaphone, Pencil, Plus, X } from 'lucide-react';
+import { Check, ClipboardList, Megaphone, Pencil, Plus, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { getApiErrorMessage } from '../../../api/client';
 import type { CareerEnrollment, PrerequisiteAuthorization, ScheduledCourse } from '../../../api/types';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmDialog, Dialog } from '../../../components/ui/Dialog';
 import { Input } from '../../../components/ui/Input';
 import { FormField } from '../../../components/FormField';
 import { StatusBadge } from '../../../components/StatusBadge';
@@ -54,11 +55,6 @@ import { getAllActiveTeachers } from '../loadAllActiveTeachers';
 import { ScheduledCourseForm } from './ScheduledCourseForm';
 import { CourseEnrollmentAction } from './CourseEnrollmentAction';
 
-const tabs = [
-  { entity: 'cursos-programados', label: 'Cursos programados' },
-  { entity: 'matriculas', label: 'Matrículas e historial' },
-  { entity: 'excepciones', label: 'Excepciones' },
-];
 
 function latestActivePlan<T extends { carreraId: string; estado: string; createdAt?: string; version: string }>(
   plans: T[] | undefined,
@@ -69,6 +65,16 @@ function latestActivePlan<T extends { carreraId: string; estado: string; created
     .sort((a, b) => (b.createdAt ?? b.version).localeCompare(a.createdAt ?? a.version))[0];
 }
 
+const headings: Record<string, { title: string; description: string }> = {
+  matriculas: { title: 'Matrículas', description: 'Alumnos matriculados en cada periodo. Desde aquí se matricula y se inscribe en cursos.' },
+  'cursos-programados': { title: 'Cursos programados', description: 'Cursos que se dictan en cada periodo, con su profesor, horario y vacantes.' },
+  excepciones: { title: 'Excepciones de prerrequisito', description: 'Solicitudes para que un alumno lleve un curso sin haber aprobado su prerrequisito. La decisión queda registrada.' },
+};
+
+const dayShort: Record<string, string> = { lunes: 'Lun', martes: 'Mar', miercoles: 'Mié', jueves: 'Jue', viernes: 'Vie', sabado: 'Sáb', domingo: 'Dom' };
+const enrollmentStateLabel: Record<string, string> = { activo: 'Activa', completado: 'Completada', retirado: 'Retirada', anulado: 'Anulada' };
+const authorizationStateLabel: Record<string, string> = { pendiente: 'Pendiente', aprobada: 'Aprobada', rechazada: 'Rechazada' };
+
 export function AcademicOperationPage() {
   const { entity = 'cursos-programados' } = useParams();
   const { profile } = useAuth();
@@ -78,25 +84,15 @@ export function AcademicOperationPage() {
   if (entity === 'excepciones' && !canViewExceptions) {
     return <Navigate replace to="/sin-permiso" />;
   }
+  const heading = headings[entity] ?? headings['cursos-programados']!;
   return (
     <main className="page-shell operation-page">
       <header className="page-heading">
         <div>
-          <p className="eyebrow">Operación académica</p>
-          <h1>Trayectoria por periodo</h1>
+          <h1>{heading.title}</h1>
+          <p>{heading.description}</p>
         </div>
       </header>
-      <nav aria-label="Secciones de operación académica" className="academic-tabs">
-        {tabs.map((tab) => (
-          <NavLink
-            className={entity === tab.entity ? 'is-active' : ''}
-            key={tab.entity}
-            to={`/operacion/${tab.entity}`}
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
       {entity === 'matriculas' ? <EnrollmentsView /> : null}
       {entity === 'excepciones' ? <AuthorizationsView /> : null}
       {entity === 'cursos-programados' ? <ScheduledCoursesView /> : null}
@@ -221,11 +217,18 @@ export function ScheduledCoursesView() {
   return (
     <section className="operation-section">
       <div className="operation-section__heading">
-        <div><h2>Oferta del periodo</h2><p>Cada curso vincula una carrera, periodo y docente activo.</p></div>
+        <label className="select-filter operation-period-filter"><span>Periodo</span><select className="form-select" onChange={(event) => setPeriodFilter(event.target.value)} value={periodFilter}><option value="">Todos</option>{periods.data?.map((period) => <option key={period.id} value={period.id}>{period.nombre}</option>)}</select></label>
         <Button aria-controls="scheduled-course-form" aria-expanded={formMode === 'create'} disabled={writePending} onClick={startCreate} type="button"><Plus size={16} />Programar curso</Button>
       </div>
-      <label className="select-filter operation-period-filter"><span>Periodo</span><select className="form-select" onChange={(event) => setPeriodFilter(event.target.value)} value={periodFilter}><option value="">Todos</option>{periods.data?.map((period) => <option key={period.id} value={period.id}>{period.nombre}</option>)}</select></label>
-      {formMode ? (
+      <Dialog
+        busy={writePending}
+        description={formMode === 'edit' ? 'Cambia el profesor, la sección, las vacantes o el horario.' : 'Elige el curso del plan, el periodo, el profesor y el horario.'}
+        onClose={closeForm}
+        open={formMode !== null}
+        size="xl"
+        title={formMode === 'edit' ? 'Editar curso programado' : 'Programar curso'}
+      >
+        {formMode ? (
         <ScheduledCourseForm
           careers={careers.data ?? []}
           catalogState={{
@@ -255,14 +258,15 @@ export function ScheduledCoursesView() {
           plans={plans.data ?? []}
           teachers={teachers.data ?? []}
         />
-      ) : null}
+        ) : null}
+      </Dialog>
       <DataTable
-        columns={['Curso', 'Carrera y plan', 'Periodo', 'Horario y cupo', 'Docente', 'Estado', 'Acciones']}
+        columns={['Curso', 'Periodo', 'Horario', 'Profesor', 'Estado', 'Acciones']}
         empty="No hay cursos programados."
         error={scheduled.isError}
         loading={scheduled.isPending}
       >
-        {scheduled.data?.map((row) => <tr key={row.id}><td><strong>{row.cursoNombre}</strong><span>Ciclo {row.ciclo}</span></td><td>{row.carreraNombre}<small>{row.planNombre}</small></td><td>{row.periodoNombre}</td><td>{row.horarios.map((item) => `${item.dia} ${item.horaInicio.slice(0, 5)}–${item.horaFin.slice(0, 5)}`).join(', ') || 'Sin horario'}<small>{row.cupoMaximo ? `${row.cupoMaximo} vacantes` : 'Sin límite'}</small></td><td>{row.profesorApellidoPaterno}, {row.profesorNombres}</td><td><StatusBadge active={row.estado === 'activo'} /></td><td><div className="button-row"><Button aria-controls="scheduled-course-form" aria-expanded={formMode === 'edit' && editingCourse?.id === row.id} disabled={writePending} onClick={() => startEdit(row)} type="button" variant="secondary"><Pencil size={15} /> Editar</Button><Button asChild variant="secondary"><Link to={`/muro/${row.id}`}><Megaphone size={15} /> Muro</Link></Button><Button onClick={() => setSelectedCourseId(row.id)} type="button" variant="ghost">Alumnos</Button></div></td></tr>)}
+        {scheduled.data?.map((row) => <tr key={row.id}><td><strong>{row.cursoNombre}</strong><span>Ciclo {row.ciclo}</span></td><td className="whitespace-nowrap">{row.periodoNombre}<small>{row.planNombre}</small></td><td className="whitespace-nowrap">{row.horarios.map((item) => `${dayShort[item.dia] ?? item.dia} ${item.horaInicio.slice(0, 5)}–${item.horaFin.slice(0, 5)}`).join(', ') || 'Sin horario'}<small>{row.cupoMaximo ? `${row.cupoMaximo} vacantes` : 'Sin límite de vacantes'}</small></td><td>{row.profesorNombres} {row.profesorApellidoPaterno}</td><td><StatusBadge active={row.estado === 'activo'} /></td><td><div className="button-row flex-nowrap!"><Button aria-controls="scheduled-course-form" aria-expanded={formMode === 'edit' && editingCourse?.id === row.id} disabled={writePending} onClick={() => startEdit(row)} size="sm" type="button" variant="secondary"><Pencil size={15} /> Editar</Button><Button asChild size="sm" variant="ghost"><Link to={`/muro/${row.id}`}><Megaphone size={15} /> Muro</Link></Button><Button onClick={() => setSelectedCourseId(row.id)} size="sm" type="button" variant="ghost"><Users size={15} /> Alumnos</Button></div></td></tr>)}
       </DataTable>
       {selectedCourseId ? <CourseRoster courseId={selectedCourseId} onClose={() => setSelectedCourseId(null)} /> : null}
     </section>
@@ -324,11 +328,17 @@ function EnrollmentsView() {
         <div><h2>Matrículas por periodo</h2></div>
         <div className="decision-actions">
           {canBulk ? <Button onClick={() => setShowBulk(true)} type="button" variant="secondary">Matrícula masiva</Button> : null}
-          <Button onClick={() => setShowForm((value) => !value)} type="button"><Plus size={16} />Nueva matrícula</Button>
+          <Button onClick={() => { mutation.reset(); setShowForm(true); }} type="button"><Plus size={16} />Nueva matrícula</Button>
         </div>
       </div>
       <label className="select-filter operation-period-filter"><span>Periodo</span><select className="form-select" onChange={(event) => setPeriodFilter(event.target.value)} value={periodFilter}><option value="">Todos</option>{periods.data?.map((period) => <option key={period.id} value={period.id}>{period.nombre}</option>)}</select></label>
-      {showForm ? (
+      <Dialog
+        busy={mutation.isPending}
+        description="Busca al alumno y elige la carrera y el periodo. Se usará el plan vigente de la carrera."
+        onClose={() => setShowForm(false)}
+        open={showForm}
+        title="Nueva matrícula"
+      >
         <form className="operation-form" onSubmit={form.handleSubmit((values) => mutation.mutate(values))}>
           <FormField error={form.formState.errors.personaId?.message} htmlFor="student-search" label="Alumno">
             <div className="student-search">
@@ -340,9 +350,9 @@ function EnrollmentsView() {
           <FormField error={form.formState.errors.periodoAcademicoId?.message} htmlFor="enrollment-period" label="Periodo"><select className="form-select" id="enrollment-period" {...form.register('periodoAcademicoId')}><option value="">Seleccionar</option>{periods.data?.filter((item) => item.carreraId === careerId && item.estado !== 'culminado').map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></FormField>
           <MutationActions error={mutation.error} pending={mutation.isPending} onCancel={() => setShowForm(false)} />
         </form>
-      ) : null}
+      </Dialog>
       <DataTable columns={['Alumno', 'Trayectoria', 'Periodo', 'Estado', 'Acción']} empty="No hay matrículas registradas." error={enrollments.isError} loading={enrollments.isPending}>
-        {enrollments.data?.map((row) => <tr key={row.matricula.id}><td><strong>{row.persona.apellidoPaterno}, {row.persona.nombres}</strong><span>{row.persona.dni}</span></td><td>{row.carreraNombre}<small>{row.planNombre}</small></td><td>{row.periodoNombre}</td><td><span className={`profile-state is-${row.matricula.estado}`}>{row.matricula.estado}</span></td><td><Button onClick={() => setSelected(row)} type="button" variant="ghost"><ClipboardList size={15} />Continuar</Button></td></tr>)}
+        {enrollments.data?.map((row) => <tr key={row.matricula.id}><td><strong>{row.persona.apellidoPaterno}, {row.persona.nombres}</strong><span>{row.persona.dni}</span></td><td>{row.carreraNombre}<small>{row.planNombre}</small></td><td>{row.periodoNombre}</td><td><span className={`profile-state is-${row.matricula.estado}`}>{enrollmentStateLabel[row.matricula.estado] ?? row.matricula.estado}</span></td><td><Button onClick={() => setSelected(row)} type="button" variant="ghost"><ClipboardList size={15} />Cursos del alumno</Button></td></tr>)}
       </DataTable>
       {selected ? <EnrollmentDetail enrollment={selected} onClose={() => setSelected(null)} /> : null}
       {showBulk ? (
@@ -391,11 +401,14 @@ function BulkEnrollmentPanel({
     },
   });
   return (
-    <aside aria-label="Matrícula masiva" className="operation-detail">
-      <header>
-        <div><p className="eyebrow">Matrículas</p><h2>Matrícula masiva</h2><p>Solo aparecen alumnos activos, inscritos y aún no matriculados en el periodo.</p></div>
-        <Button aria-label="Cerrar matrícula masiva" onClick={onClose} type="button" variant="ghost"><X size={18} /></Button>
-      </header>
+    <Dialog
+      busy={create.isPending}
+      description="Solo aparecen alumnos activos, inscritos y aún no matriculados en el periodo."
+      onClose={onClose}
+      open
+      size="lg"
+      title="Matrícula masiva"
+    >
       <div className="operation-form">
         <FormField htmlFor="bulk-career" label="Carrera">
           <select className="form-select" id="bulk-career" onChange={(event) => {
@@ -436,7 +449,7 @@ function BulkEnrollmentPanel({
           </Button>
         </section>
       ) : null}
-    </aside>
+    </Dialog>
   );
 }
 
@@ -461,11 +474,17 @@ function CourseRoster({ courseId, onClose }: { courseId: string; onClose: () => 
   const available = candidates.data?.filter((row) => !row.inscripcion) ?? [];
   const registered = candidates.data?.filter((row) => row.inscripcion) ?? [];
   return (
-    <aside aria-label="Alumnos del curso" className="operation-detail">
-      <header><div><p className="eyebrow">Curso programado</p><h2>Gestionar alumnos</h2><p>Selecciona varios matriculados para registrarlos en una sola operación.</p></div><Button aria-label="Cerrar alumnos" onClick={onClose} type="button" variant="ghost"><X size={18} /></Button></header>
+    <Dialog
+      busy={register.isPending || withdraw.isPending}
+      description="Selecciona varios matriculados para registrarlos en una sola operación."
+      onClose={onClose}
+      open
+      size="lg"
+      title="Alumnos del curso"
+    >
       <section className="roster-section"><h3>Disponibles ({available.length})</h3>{available.length ? <div className="roster-list">{available.map((row) => <label key={row.matriculaId}><input checked={selectedIds.includes(row.matriculaId)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, row.matriculaId] : current.filter((id) => id !== row.matriculaId))} type="checkbox" /><span><strong>{row.apellidoPaterno}, {row.nombres}</strong><small>{row.dni}</small></span></label>)}</div> : <p className="operation-empty">No hay alumnos pendientes de registro.</p>}<Button disabled={!selectedIds.length || register.isPending} onClick={() => register.mutate()} type="button">Registrar seleccionados ({selectedIds.length})</Button></section>
       <section className="roster-section"><h3>Registrados ({registered.length})</h3>{registered.length ? <div className="roster-list">{registered.map((row) => <div className="roster-row" key={row.matriculaId}><span><strong>{row.apellidoPaterno}, {row.nombres}</strong><small>{row.dni} · {row.inscripcion?.estado}</small></span>{row.inscripcion?.estado === 'activo' ? <Button disabled={withdraw.isPending} onClick={() => withdraw.mutate(row.inscripcion!.id)} type="button" variant="ghost">Retirar</Button> : null}</div>)}</div> : <p className="operation-empty">Aún no hay alumnos registrados.</p>}</section>
-    </aside>
+    </Dialog>
   );
 }
 
@@ -502,8 +521,14 @@ function EnrollmentDetail({ enrollment, onClose }: { enrollment: CareerEnrollmen
   });
 
   return (
-    <aside aria-label="Detalle de matrícula" className="operation-detail">
-      <header><div><p className="eyebrow">{enrollment.periodoNombre}</p><h2>{enrollment.persona.apellidoPaterno}, {enrollment.persona.nombres}</h2><p>{enrollment.carreraNombre} · {enrollment.planNombre}</p></div><Button aria-label="Cerrar detalle" onClick={onClose} type="button" variant="ghost"><X size={18} /></Button></header>
+    <Dialog
+      busy={request.isPending}
+      description={`${enrollment.periodoNombre} · ${enrollment.carreraNombre} · ${enrollment.planNombre}`}
+      onClose={onClose}
+      open
+      size="xl"
+      title={`Cursos de ${enrollment.persona.apellidoPaterno}, ${enrollment.persona.nombres}`}
+    >
       <div className="operation-detail__grid">
         <section><h3>Cursos inscritos</h3>{courses.data?.length ? <ul className="trajectory-list">{courses.data.map((item) => <li key={item.inscripcion.id}><span>{item.ciclo}</span><div><strong>{item.cursoNombre}</strong><small>{item.cursoCodigo} · {item.inscripcion.fechaInscripcion}</small></div></li>)}</ul> : <p className="operation-empty">Aún no hay cursos inscritos.</p>}</section>
         <section><h3>Inscribir curso</h3><select aria-label="Curso programado para inscribir" className="form-select" onChange={(event) => setCourseId(event.target.value)} value={courseId}><option value="">Seleccionar curso programado</option>{available.map((item) => <option key={item.id} value={item.id}>Ciclo {item.ciclo} · {item.cursoNombre}</option>)}</select>
@@ -513,8 +538,8 @@ function EnrollmentDetail({ enrollment, onClose }: { enrollment: CareerEnrollmen
           }} />
           <textarea className="form-textarea" onChange={(event) => setReason(event.target.value)} placeholder="Si no cumple prerrequisitos, explica el motivo de la excepción." value={reason} /><Button disabled={!courseId || request.isPending} onClick={() => request.mutate()} type="button" variant="secondary">Solicitar excepción</Button>{request.error ? <div className="error-banner">{getApiErrorMessage(request.error, 'No se pudo solicitar la excepción.')}</div> : null}</section>
       </div>
-      {authorizations.data?.length ? <section><h3>Solicitudes</h3><div className="authorization-strip">{authorizations.data.map((item) => <span className={`authorization-state is-${item.estado}`} key={item.id}>{item.cursoCodigo} · {item.estado}</span>)}</div></section> : null}
-    </aside>
+      {authorizations.data?.length ? <section><h3>Solicitudes</h3><div className="authorization-strip">{authorizations.data.map((item) => <span className={`authorization-state is-${item.estado}`} key={item.id}>{item.cursoCodigo} · {authorizationStateLabel[item.estado] ?? item.estado}</span>)}</div></section> : null}
+    </Dialog>
   );
 }
 
@@ -531,12 +556,26 @@ function AuthorizationsView() {
     mutationFn: ({ id, estado }: { id: string; estado: 'aprobada' | 'rechazada' }) => resolveAuthorization(id, estado),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['operation', 'authorizations'] }),
   });
+  const [decision, setDecision] = useState<{ id: string; estado: 'aprobada' | 'rechazada'; name: string; course: string } | null>(null);
   return (
     <section className="operation-section">
       <div className="operation-section__heading"><div><h2>Bandeja de excepciones</h2><p>La decisión académica queda registrada y no inscribe automáticamente al alumno.</p></div><label className="select-filter"><span>Estado</span><select className="form-select" onChange={(event) => setStatus(event.target.value as PrerequisiteAuthorization['estado'])} value={status}><option value="pendiente">Pendientes</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option></select></label></div>
       <DataTable columns={['Alumno', 'Curso', 'Periodo', 'Motivo', 'Estado', 'Decisión']} empty="No hay solicitudes en este estado." error={authorizations.isError} loading={authorizations.isPending}>
-        {authorizations.data?.map((row) => <tr key={row.id}><td><strong>{row.alumnoApellidoPaterno}, {row.alumnoNombres}</strong><span>{row.alumnoDocumento}</span></td><td>{row.cursoNombre}<small>{row.cursoCodigo}</small></td><td>{row.periodoNombre}</td><td className="operation-reason">{row.motivo}</td><td><span className={`authorization-state is-${row.estado}`}>{row.estado}</span></td><td>{canResolve && row.estado === 'pendiente' ? <div className="decision-actions"><Button aria-label="Aprobar" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: row.id, estado: 'aprobada' })} type="button" variant="ghost"><Check size={16} /></Button><Button aria-label="Rechazar" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: row.id, estado: 'rechazada' })} type="button" variant="ghost"><X size={16} /></Button></div> : '—'}</td></tr>)}
+        {authorizations.data?.map((row) => <tr key={row.id}><td><strong>{row.alumnoApellidoPaterno}, {row.alumnoNombres}</strong><span>{row.alumnoDocumento}</span></td><td>{row.cursoNombre}<small>{row.cursoCodigo}</small></td><td>{row.periodoNombre}</td><td className="operation-reason">{row.motivo}</td><td><span className={`authorization-state is-${row.estado}`}>{authorizationStateLabel[row.estado] ?? row.estado}</span></td><td>{canResolve && row.estado === 'pendiente' ? <div className="decision-actions"><Button disabled={mutation.isPending} onClick={() => setDecision({ id: row.id, estado: 'aprobada', name: `${row.alumnoNombres} ${row.alumnoApellidoPaterno}`, course: row.cursoNombre })} type="button" variant="secondary"><Check size={16} />Aprobar</Button><Button disabled={mutation.isPending} onClick={() => setDecision({ id: row.id, estado: 'rechazada', name: `${row.alumnoNombres} ${row.alumnoApellidoPaterno}`, course: row.cursoNombre })} type="button" variant="ghost"><X size={16} />Rechazar</Button></div> : '—'}</td></tr>)}
       </DataTable>
+      <ConfirmDialog
+        busy={mutation.isPending}
+        confirmLabel={decision?.estado === 'aprobada' ? 'Aprobar excepción' : 'Rechazar solicitud'}
+        onClose={() => setDecision(null)}
+        onConfirm={() => decision && mutation.mutate({ id: decision.id, estado: decision.estado }, { onSettled: () => setDecision(null) })}
+        open={!!decision}
+        title={decision?.estado === 'aprobada' ? '¿Aprobar la excepción?' : '¿Rechazar la solicitud?'}
+        tone={decision?.estado === 'rechazada' ? 'danger' : 'primary'}
+      >
+        {decision?.estado === 'aprobada'
+          ? `${decision.name} podrá inscribirse en ${decision.course} sin el prerrequisito. La inscripción se hace aparte.`
+          : `${decision?.name} no podrá llevar ${decision?.course} hasta aprobar el prerrequisito.`}
+      </ConfirmDialog>
     </section>
   );
 }

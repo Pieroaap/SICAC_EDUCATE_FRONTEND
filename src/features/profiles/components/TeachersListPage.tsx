@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Presentation, SquarePen } from 'lucide-react';
+import { Presentation } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { StatusBadge } from '../../../components/StatusBadge';
 import { Button } from '../../../components/ui/Button';
 import { useDebouncedValue } from '../../../lib/useDebouncedValue';
@@ -14,6 +14,7 @@ const PAGE_SIZE = 20;
 
 export function TeachersListPage() {
   const access = useDirectoryAccess();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') ?? '';
   const statusParam = searchParams.get('estado');
@@ -118,39 +119,38 @@ export function TeachersListPage() {
               <thead>
                 <tr>
                   <th>Profesor</th>
-                  <th>Documento</th>
                   <th>Correo</th>
                   <th>Acceso</th>
                   <th>Estado del rol</th>
-                  <th>Acciones</th>
-                </tr>
+                                  </tr>
               </thead>
               <tbody>
                 {result.data.map((teacher) => (
-                  <tr key={teacher.id}>
+                  <tr
+                    data-href={`/personas/${teacher.id}`}
+                    key={teacher.id}
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('button, a')) return;
+                      navigate(`/personas/${teacher.id}`);
+                    }}
+                  >
                     <td>
-                      <strong>
+                      <Link className="font-semibold text-ink hover:underline" to={`/personas/${teacher.id}`}>
                         {teacher.apellidoPaterno} {teacher.apellidoMaterno} {teacher.nombres}
-                      </strong>
-                      <span>Perfil docente</span>
+                      </Link>
+                      <span>DNI {teacher.dni}</span>
                     </td>
-                    <td><span className="document-value">{teacher.dni}</span></td>
                     <td>{teacher.correo ?? 'Sin correo registrado'}</td>
-                    <td>{teacher.tieneAcceso ? 'Habilitado' : 'Sin acceso'}</td>
-                    <td><StatusBadge active={teacher.estado === 'activo'} /></td>
-                    <td className="table-actions">
-                      {access.canGiveAccess && !teacher.tieneAcceso ? <DirectoryAccessButton
+                    <td>
+                      {teacher.tieneAcceso ? 'Habilitado' : access.canGiveAccess ? (
+<DirectoryAccessButton
                         disabled={access.mutation.isPending || teachers.isPlaceholderData}
                         pending={access.mutation.isPending && access.mutation.variables?.personId === teacher.id}
                         onClick={() => access.mutation.mutate({ personId: teacher.id, name: `${teacher.apellidoPaterno} ${teacher.apellidoMaterno ?? ''} ${teacher.nombres}`.replace(/\s+/g, ' ').trim(), initialRole: 'PROFESOR' })}
-                      /> : null}
-                      <Button asChild className="table-action-button" variant="ghost">
-                        <Link to={`/personas/${teacher.id}`}>
-                          <SquarePen size={15} />
-                          Ver ficha
-                        </Link>
-                      </Button>
+                      />
+                      ) : 'Sin acceso'}
                     </td>
+                    <td><StatusBadge active={teacher.estado === 'activo'} /></td>
                   </tr>
                 ))}
               </tbody>

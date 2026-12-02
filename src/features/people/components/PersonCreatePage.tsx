@@ -20,7 +20,6 @@ import {
 } from '../personForm';
 import {
   benefitOptions,
-  benefitTypeOptions,
   studentStateOptions,
 } from '../studentProfileOptions';
 import { PersonFormSections } from './PersonFormSections';
@@ -82,6 +81,7 @@ export function PersonCreatePage() {
     },
   });
   const initialRole = useWatch({ control, name: 'initialRole' });
+  const beneficio = useWatch({ control, name: 'alumnoPerfil.beneficio' });
   const includeTutor = useWatch({ control, name: 'includeTutor' });
   const careerId = useWatch({ control, name: 'initialRegistration.carreraId' });
   const careers = useQuery({ queryKey: ['academic', 'careers'], queryFn: getCareers });
@@ -227,19 +227,20 @@ export function PersonCreatePage() {
                 </select>
               </FormField>
               <FormField error={fieldError(errors.alumnoPerfil?.beneficio)} htmlFor="beneficio" label="Beneficio">
-                <select className="form-select" id="beneficio" {...register('alumnoPerfil.beneficio')}>
+                <select className="form-select" id="beneficio" {...register('alumnoPerfil.beneficio', {
+                  onChange: () => setValue('alumnoPerfil.porcentajeBeneficio', null),
+                })}>
                   {benefitOptions.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
                 </select>
               </FormField>
-              <FormField error={fieldError(errors.alumnoPerfil?.tipoBeneficio)} htmlFor="tipoBeneficio" label="Tipo de beneficio">
-                <select className="form-select" id="tipoBeneficio" {...register('alumnoPerfil.tipoBeneficio')}>
-                  {benefitTypeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </select>
-              </FormField>
+              {beneficio !== 'normal' && (
+                <FormField error={fieldError(errors.alumnoPerfil?.porcentajeBeneficio)} htmlFor="porcentajeBeneficio" label="Porcentaje del beneficio (%)">
+                  <Input id="porcentajeBeneficio" type="number" min={0} max={100} step="0.01" inputMode="decimal"
+                    {...register('alumnoPerfil.porcentajeBeneficio', { setValueAs: (value: string) => value === '' ? null : Number(value) })} />
+                </FormField>
+              )}
               <div className="form-field-wide">
                 <FormField error={fieldError(errors.alumnoPerfil?.condicionMedica)} htmlFor="condicionMedica" label="Condición médica">
                   <textarea

@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { getNavigationGroups } from './navigation';
 
 describe('getNavigationGroups', () => {
-  it('oculta el módulo de identidad para un profesor sin otro rol', () => {
+  it('a un profesor solo le muestra inicio, docencia e institucional', () => {
     expect(getNavigationGroups(['PROFESOR']).map((group) => group.label))
-      .toEqual(['Espacio de trabajo', 'Docencia']);
+      .toEqual([undefined, 'Docencia', 'Institucional']);
+  });
+
+  it('a un alumno le muestra su portal y lo institucional, sin gestión', () => {
+    const items = getNavigationGroups(['ALUMNO']).flatMap((group) => group.items.map((item) => item.label));
+    expect(items).toEqual(['Mi portal', 'Mi historial', 'Noticias', 'Documentos del club']);
   });
 
   it('muestra una sola vez cada opción al combinar roles gestores', () => {
@@ -12,25 +17,25 @@ describe('getNavigationGroups', () => {
       .flatMap((group) => group.items.map((item) => item.label));
 
     expect(items).toEqual([
-      'Panel general',
-      'Noticias',
-      'Documentos institucionales',
-      'Personas',
+      'Inicio',
       'Alumnos',
       'Profesores',
+      'Todas las personas',
+      'Matrículas',
+      'Cursos programados',
+      'Promoción de ciclo',
+      'Excepciones',
+      'Talleres',
+      'Notas',
+      'Asistencia',
+      'Reactivaciones',
       'Carreras y planes',
       'Cursos',
       'Cursos por plan',
-      'Periodos academicos',
-      'Cursos programados',
-      'Matrículas e historial',
-      'Excepciones',
-      'Talleres',
-      'Documentos',
-      'Promoción',
-      'Evaluación académica',
-      'Asistencia',
-      'Reactivaciones',
+      'Periodos académicos',
+      'Noticias',
+      'Documentos del club',
+      'Gestionar documentos',
     ]);
   });
 });

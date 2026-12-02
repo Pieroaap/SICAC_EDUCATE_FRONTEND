@@ -1,5 +1,5 @@
 .institutional-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
-.news-dialog { margin: auto; padding: 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); overflow: auto; }
+.news-dialog { margin: auto; padding: 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-pop); background: var(--surface); color: var(--ink); overflow: auto; }
 .news-dialog::backdrop { background: rgb(0 0 0 / 55%); }
 .news-dialog-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .news-dialog-header h2 { margin: 0; font-size: 20px; }
@@ -16,7 +16,7 @@
 .institutional-file-input { width: 100%; min-width: 0; color: var(--ink-secondary); }
 .institutional-file-input::file-selector-button { min-height: 44px; margin-right: 12px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .institutional-file-input::file-selector-button:hover { background: var(--surface-soft, #f5f3f1); }
-.institutional-file-input:focus-visible { outline: 2px solid #C41E3A; outline-offset: 4px; border-radius: 8px; }
+.institutional-file-input:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; border-radius: 8px; }
 .institutional-file-input:disabled { opacity: .6; cursor: wait; }
 .file-help { color: var(--ink-secondary); font-size: 13px; margin-top: 8px; }
 .file-selection { overflow-wrap: anywhere; font-size: 14px; }
@@ -33,7 +33,7 @@
 .privacy-card { max-width: 880px; margin: 0 auto; display: grid; gap: 20px; }
 .privacy-text { max-height: 52dvh; overflow: auto; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
 .privacy-check { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0; min-height: 44px; }
-.privacy-check input { margin-top: 5px; width: 18px; height: 18px; flex-shrink: 0; accent-color: #c41e3a; }
+.privacy-check input { margin-top: 5px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--color-brand); }
 .privacy-notice { border-left: 3px solid #ad7910; padding: 12px; background: var(--canvas); }
 .institutional-form fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 240px; overflow: auto; }
 .institutional-file { display: flex; align-items: center; gap: 12px; min-height: 44px; overflow-wrap: anywhere; }

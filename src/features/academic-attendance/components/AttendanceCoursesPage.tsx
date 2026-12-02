@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getAttendanceCourses } from '../api/academicAttendanceApi';
-import { clampAttendanceDate, todayIso } from '../academicAttendanceForms';
 
 export function AttendanceCoursesPage() {
   const courses = useQuery({
@@ -25,10 +24,7 @@ export function AttendanceCoursesPage() {
       ) : null}
       <section className="attendance-course-list">
         {courses.data?.data.map((course) => (
-          <Link
-            key={course.id}
-            to={`/asistencia/cursos/${course.id}?fecha=${clampAttendanceDate(todayIso(), course.fechaInicio, course.fechaFin)}`}
-          >
+          <Link key={course.id} to={`/asistencia/cursos/${course.id}`}>
             <div><span>{course.cursoCodigo}</span><strong>{course.cursoNombre}</strong></div>
             <div><span>{course.carreraNombre}</span><small>{course.periodoNombre} · Ciclo {course.ciclo}</small></div>
             <ChevronRight size={18} />

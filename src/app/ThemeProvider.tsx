@@ -13,7 +13,8 @@ const THEME_KEY = 'sicac.theme';
 function getInitialTheme(): Theme {
   const saved = localStorage.getItem(THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // Claro por defecto, como Finanzas; el oscuro se elige desde el menú.
+  return 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

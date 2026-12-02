@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, LoaderCircle, Search, SquarePen, UsersRound } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LoaderCircle, Search, UsersRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+
+const documentTypeLabel: Record<string, string> = { dni: 'DNI', pasaporte: 'Pasaporte', carnet_extranjeria: 'Carné de extranjería', otro: 'Otro' };
 import type { RoleCode } from '../../../api/types';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -19,6 +21,7 @@ const roleOptions: Array<{ label: string; value: RoleCode }> = [
 ];
 
 export function PeopleListPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const search = searchParams.get('search') ?? '';
@@ -178,21 +181,27 @@ export function PeopleListPage() {
                   <th>Documento</th>
                   <th>Roles</th>
                   <th>Acceso</th>
-                  <th>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {result.data.map((person) => (
-                  <tr key={person.id}>
+                  <tr
+                    data-href={`/personas/${person.id}`}
+                    key={person.id}
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('button, a')) return;
+                      navigate(`/personas/${person.id}`);
+                    }}
+                  >
                     <td>
-                      <strong>
+                      <Link className="font-semibold text-ink hover:underline" to={`/personas/${person.id}`}>
                         {person.apellidoPaterno} {person.apellidoMaterno} {person.nombres}
-                      </strong>
+                      </Link>
                       <span>{person.correo ?? 'Sin correo registrado'}</span>
                     </td>
                     <td>
                       <span className="document-value">{person.numeroDocumento}</span>
-                      <small>{person.tipoDocumento.replaceAll('_', ' ')}</small>
+                      <small>{documentTypeLabel[person.tipoDocumento] ?? person.tipoDocumento}</small>
                     </td>
                     <td>
                       <div className="role-list">
@@ -204,14 +213,6 @@ export function PeopleListPage() {
                       </div>
                     </td>
                     <td>{person.tieneAcceso ? 'Habilitado' : 'Sin acceso'}</td>
-                    <td className="table-actions">
-                      <Button asChild className="table-action-button" variant="ghost">
-                        <Link to={`/personas/${person.id}`}>
-                          <SquarePen size={15} />
-                          Editar
-                        </Link>
-                      </Button>
-                    </td>
                   </tr>
                 ))}
               </tbody>

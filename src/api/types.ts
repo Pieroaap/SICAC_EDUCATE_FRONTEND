@@ -79,6 +79,7 @@ export type PersonDetail = Omit<PersonListItem, 'roles'> & {
     periodoIngreso: string;
     beneficio: 'becado' | 'credito' | 'becado_credito' | 'normal';
     tipoBeneficio: 'regular' | 'media_beca' | 'tercio_beca' | 'especial' | 'beca_completa';
+    porcentajeBeneficio?: number | null;
     condicionMedica: string | null;
   } | null;
   roles: Array<{
@@ -131,6 +132,7 @@ export type StudentListItem = {
   periodoIngreso: string;
   beneficio: 'becado' | 'credito' | 'becado_credito' | 'normal';
   tipoBeneficio: 'regular' | 'media_beca' | 'tercio_beca' | 'especial' | 'beca_completa';
+  porcentajeBeneficio?: number | null;
   tieneAcceso: boolean;
   carrera: string | null;
   plan: string | null;
@@ -494,6 +496,24 @@ export type AttendanceBook = {
     summary: AttendanceSummary;
     eligibleForReactivation: boolean;
     pendingRequestId: string | null;
+  }>;
+};
+
+export type AttendancePeriodSummary = {
+  course: AttendanceBook['course'];
+  weekdays: string[];
+  dates: Array<{ fecha: string; programada: boolean; registros: number }>;
+  students: Array<{
+    enrollmentId: string;
+    enrollmentState: AttendanceBook['students'][number]['enrollmentState'];
+    personId: string;
+    dni: string;
+    nombres: string;
+    apellidoPaterno: string;
+    apellidoMaterno: string | null;
+    withdrawalId: string | null;
+    marks: Record<string, AttendanceState>;
+    summary: AttendanceSummary;
   }>;
 };
 

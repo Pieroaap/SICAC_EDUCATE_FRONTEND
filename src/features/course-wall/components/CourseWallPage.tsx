@@ -136,7 +136,7 @@ export function CourseWallPage() {
       <header className="page-heading">
         <div>
           <p className="eyebrow">{wall.data?.course.code ?? 'Curso programado'}</p>
-          <h1>Muro de Curso{wall.data?.course.name ? ` - ${wall.data.course.name}` : ''}</h1>
+          <h1>{wall.data?.course.name ? `Muro de ${wall.data.course.name}` : 'Muro del curso'}</h1>
         </div>
         {canOpenComposer ? <Button id="course-wall-new-post" onClick={() => composerDialogRef.current?.showModal()} type="button">Nueva publicación</Button> : null}
       </header>

@@ -5,13 +5,13 @@ import type { PersonDetail, RoleCode } from '../../../api/types';
 import { getApiErrorMessage } from '../../../api/client';
 import { FormField } from '../../../components/FormField';
 import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/ui/Input';
 import { cn } from '../../../lib/cn';
 import { updateStudentProfile } from '../api/peopleApi';
 import { canUpdateStudentProfile } from '../personActions';
-import { toStudentProfilePayload, type StudentProfileValues } from '../personForm';
+import { studentProfileSchema, toStudentProfilePayload, type StudentProfileValues } from '../personForm';
 import {
   benefitOptions,
-  benefitTypeOptions,
   humanizeStudentValue,
   studentStateOptions,
 } from '../studentProfileOptions';
@@ -29,6 +29,7 @@ function profileToValues(profile: NonNullable<PersonDetail['alumnoPerfil']>): St
     periodoIngreso: profile.periodoIngreso,
     beneficio: profile.beneficio,
     tipoBeneficio: profile.tipoBeneficio,
+    porcentajeBeneficio: profile.porcentajeBeneficio ?? null,
     condicionMedica: profile.condicionMedica ?? '',
   };
 }
@@ -44,6 +45,7 @@ export function PersonStudentProfilePanel({ actorRoles, onFeedback, person }: Pr
       profile.periodoIngreso,
       profile.beneficio,
       profile.tipoBeneficio,
+      profile.porcentajeBeneficio ?? '',
       profile.condicionMedica ?? '',
     ].join('|')
     : person.id;
@@ -63,21 +65,29 @@ export function PersonStudentProfilePanel({ actorRoles, onFeedback, person }: Pr
   const hasChanged = Boolean(
     sourceProfile
       && editableProfile
-      && JSON.stringify(toStudentProfilePayload(editableProfile)) !== JSON.stringify(sourceProfile),
+      && JSON.stringify(toStudentProfilePayload(editableProfile)) !== JSON.stringify(toStudentProfilePayload(sourceProfile)),
   );
   const selectedState = studentStateOptions.find((option) => option.value === editableProfile?.estado);
 
   const updateDraft = <Key extends keyof StudentProfileValues>(key: Key, value: StudentProfileValues[Key]) => {
     if (!editableProfile) return;
     setDraft({
-      values: { ...editableProfile, [key]: value },
+      values: { ...editableProfile, [key]: value, ...(key === 'beneficio' ? { porcentajeBeneficio: null } : {}) },
       personId: person.id,
       sourceKey,
     });
   };
 
   const updateMutation = useMutation({
-    mutationFn: () => updateStudentProfile(person.id, toStudentProfilePayload(editableProfile!)),
+    mutationFn: () => {
+      const validated = studentProfileSchema.safeParse(editableProfile);
+      if (!validated.success) throw new Error('El porcentaje debe estar entre 0 y 100, con hasta 2 decimales.');
+      if (validated.data.beneficio !== 'normal' && validated.data.porcentajeBeneficio == null
+        && (validated.data.beneficio !== profile?.beneficio || profile?.porcentajeBeneficio != null)) {
+        throw new Error('Ingresa el porcentaje del beneficio.');
+      }
+      return updateStudentProfile(person.id, toStudentProfilePayload(validated.data));
+    },
     onSuccess: async () => {
       onFeedback({ type: 'success', message: 'Perfil de alumno actualizado correctamente.' });
       await Promise.all([
@@ -88,7 +98,7 @@ export function PersonStudentProfilePanel({ actorRoles, onFeedback, person }: Pr
     onError: (error) => {
       onFeedback({
         type: 'error',
-        message: getApiErrorMessage(error, 'No pudimos actualizar el perfil del alumno.'),
+        message: getApiErrorMessage(error, error instanceof Error ? error.message : 'No pudimos actualizar el perfil del alumno.'),
       });
     },
   });
@@ -122,7 +132,7 @@ export function PersonStudentProfilePanel({ actorRoles, onFeedback, person }: Pr
         </div>
         <div>
           <dt>Beneficio</dt>
-          <dd>{humanizeStudentValue(profile.beneficio)} · {humanizeStudentValue(profile.tipoBeneficio)}</dd>
+          <dd>{humanizeStudentValue(profile.beneficio)}{profile.beneficio !== 'normal' && ` · ${profile.porcentajeBeneficio == null ? 'Porcentaje no registrado' : `${profile.porcentajeBeneficio} %`}`}</dd>
         </div>
         <div>
           <dt>Condición médica</dt>
@@ -157,19 +167,14 @@ export function PersonStudentProfilePanel({ actorRoles, onFeedback, person }: Pr
             ))}
           </select>
         </FormField>
-        <FormField htmlFor="studentTipoBeneficio" label="Tipo de beneficio">
-          <select
-            className="form-select"
-            disabled={!canEdit || updateMutation.isPending}
-            id="studentTipoBeneficio"
-            onChange={(event) => updateDraft('tipoBeneficio', event.target.value as StudentProfileValues['tipoBeneficio'])}
-            value={editableProfile?.tipoBeneficio}
-          >
-            {benefitTypeOptions.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </FormField>
+        {editableProfile?.beneficio !== 'normal' && (
+          <FormField htmlFor="studentPorcentajeBeneficio" label="Porcentaje del beneficio (%)">
+            <Input disabled={!canEdit || updateMutation.isPending} id="studentPorcentajeBeneficio"
+              type="number" min={0} max={100} step="0.01" inputMode="decimal"
+              onChange={(event) => updateDraft('porcentajeBeneficio', event.target.value === '' ? null : Number(event.target.value))}
+              value={editableProfile?.porcentajeBeneficio ?? ''} />
+          </FormField>
+        )}
         <div className="form-field-wide">
           <FormField htmlFor="studentCondicionMedica" label="Condición médica">
             <textarea

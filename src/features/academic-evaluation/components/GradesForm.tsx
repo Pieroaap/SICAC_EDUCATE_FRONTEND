@@ -78,7 +78,7 @@ export function GradesForm({ gradebook, disabled, pending, onSave }: Props) {
               {gradebook.components.map((component) => (
                 <th key={component.id}>
                   {component.nombre}
-                  <small>{Number(component.porcentaje).toFixed(2)}%</small>
+                  <small>{Number(component.porcentaje)}%</small>
                 </th>
               ))}
               <th>Promedio</th>
@@ -117,13 +117,13 @@ export function GradesForm({ gradebook, disabled, pending, onSave }: Props) {
                           type="number"
                           {...form.register(`grades.${keyFor(student.matriculaCursoProgramadoId, component.id)}`)}
                         />
-                        <span>{value === null ? '—' : classifyGrade(value).code}</span>
+                        <span data-grade={value === null ? undefined : classifyGrade(value).code}>{value === null ? '—' : classifyGrade(value).code}</span>
                       </td>
                     );
                   })}
                   <td className="gradebook-average">
                     <strong>{average?.toFixed(2) ?? 'Pendiente'}</strong>
-                    <span>{average === null ? '—' : `${classifyGrade(average).code} · ${classifyGrade(average).description}`}</span>
+                    <span data-grade={average === null ? undefined : classifyGrade(average).code}>{average === null ? '—' : `${classifyGrade(average).code} · ${classifyGrade(average).description}`}</span>
                   </td>
                 </tr>
               );
