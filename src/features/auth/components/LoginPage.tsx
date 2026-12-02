@@ -6,6 +6,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { getApiErrorMessage } from '../../../api/client';
 import { FormField } from '../../../components/FormField';
+import { SupportLink } from '../../../components/SupportLink';
+import { supportWhatsAppEnabled } from '../../../lib/support';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { useAuth } from '../AuthProvider';
@@ -53,7 +55,7 @@ export function LoginPage() {
         <header className="grid gap-2">
           <p className="eyebrow">Acceso institucional</p>
           <h1>Bienvenido</h1>
-          <p>Ingresa tus credenciales para acceder al sistema.</p>
+          <p>Ingresa con tu número de documento. Si es tu primer ingreso, tu contraseña también es tu número de documento.</p>
         </header>
 
         {typeof location.state === 'object'
@@ -104,6 +106,13 @@ export function LoginPage() {
             {isSubmitting ? 'Iniciando sesión…' : 'Iniciar sesión'}
           </Button>
         </form>
+
+        {supportWhatsAppEnabled ? (
+          <footer className="auth-support">
+            <span>¿Problemas para ingresar?</span>
+            <SupportLink message="Hola, tengo problemas para ingresar a SICAC. Mi número de documento es: " />
+          </footer>
+        ) : null}
       </div>
     </AuthLayout>
   );

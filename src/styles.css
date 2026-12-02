@@ -2323,3 +2323,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
   .attendance-student { grid-template-columns: 1fr !important; }
   .attendance-marks { justify-self: start; }
 }
+
+/* Soporte por WhatsApp: pie del inicio de sesión y accesos del portal. */
+.support-link { display: inline-flex; min-height: 44px; align-items: center; gap: .45rem; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+.support-link svg { color: #1f9d55; }
+.support-link:hover { color: var(--color-brand); }
+.auth-support { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .6rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; }
+
+/* Pantalla de error global (versión nueva publicada o fallo inesperado). */
+.app-crash { display: grid; min-height: 100vh; place-content: center; justify-items: center; gap: .75rem; padding: 2rem; text-align: center; }
+.app-crash h1 { margin: 0; font-size: 26px; }
+.app-crash p { margin: 0; color: var(--ink-muted); }
+.app-crash__reload { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 8px; color: #fff; background: var(--color-brand); font-weight: 700; cursor: pointer; }

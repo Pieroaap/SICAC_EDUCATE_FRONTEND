@@ -8,6 +8,18 @@ export type PortalSchedule = {
   ubicacion: string | null;
 };
 
+export type PortalAttendanceSummary = {
+  registradas: number;
+  presentes: number;
+  tardanzas: number;
+  faltas: number;
+  justificadas: number;
+  faltasEquivalentes: number;
+  enRiesgo: boolean;
+  alcanzaRetiro: boolean;
+  porcentaje: number | null;
+};
+
 export type PortalCourse = {
   matriculaCursoId: string;
   cursoProgramadoId: string;
@@ -19,8 +31,10 @@ export type PortalCourse = {
   periodoId: string;
   periodoNombre: string;
   periodoEstado: string;
+  /** Estado de la inscripción al curso: activo, retirado (p. ej. por asistencia), completado o anulado. */
   estado: string;
   horarios: PortalSchedule[];
+  asistencia?: PortalAttendanceSummary;
 };
 
 export type PortalAssessment = {
@@ -32,7 +46,14 @@ export type PortalAssessment = {
   fechaProgramada: string | null;
   fechaLimite: string | null;
   estado: string;
+  /** Solo en la agenda del inicio. */
+  cursoNombre?: string;
+  /** Solo en el detalle del curso: nota parcial registrada por el docente. */
+  nota?: number | null;
+  letra?: string | null;
 };
+
+export type PortalPartialAverage = { nota: number; letra: string; descripcion: string; pesoEvaluado: number };
 
 export type PortalHistory = {
   id: string;
@@ -75,7 +96,9 @@ export type PortalFinalResult = {
 export type PortalCourseDetail = {
   course: PortalCourse;
   assessments: PortalAssessment[];
+  partialAverage: PortalPartialAverage | null;
   attendance: PortalAttendance[];
+  attendanceSummary: PortalAttendanceSummary;
   documents: PortalDocument[];
   finalResult: PortalFinalResult | null;
 };
