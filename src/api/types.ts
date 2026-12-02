@@ -499,6 +499,24 @@ export type AttendanceBook = {
   }>;
 };
 
+export type AttendancePeriodSummary = {
+  course: AttendanceBook['course'];
+  weekdays: string[];
+  dates: Array<{ fecha: string; programada: boolean; registros: number }>;
+  students: Array<{
+    enrollmentId: string;
+    enrollmentState: AttendanceBook['students'][number]['enrollmentState'];
+    personId: string;
+    dni: string;
+    nombres: string;
+    apellidoPaterno: string;
+    apellidoMaterno: string | null;
+    withdrawalId: string | null;
+    marks: Record<string, AttendanceState>;
+    summary: AttendanceSummary;
+  }>;
+};
+
 export type AttendanceReactivationRequest = {
   id: string;
   estado: 'pendiente' | 'aprobada' | 'rechazada';

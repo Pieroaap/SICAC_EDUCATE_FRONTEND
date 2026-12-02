@@ -2,6 +2,7 @@ import { api } from '../../../api/client';
 import type {
   AttendanceBook,
   AttendanceCourse,
+  AttendancePeriodSummary,
   AttendanceReactivationRequest,
   AttendanceState,
   PaginatedResponse,
@@ -17,6 +18,11 @@ export async function getAttendanceBook(courseId: string, date: string) {
     `/cursos-programados/${courseId}/libro-asistencia`,
     { params: { fecha: date } },
   );
+  return data;
+}
+
+export async function getAttendanceSummary(courseId: string) {
+  const { data } = await api.get<AttendancePeriodSummary>(`/cursos-programados/${courseId}/asistencia-resumen`);
   return data;
 }
 
